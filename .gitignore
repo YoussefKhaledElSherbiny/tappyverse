@@ -1,0 +1,4 @@
+.claude/
+tools/.og-tmp.html
+node_modules/
+*.log
