@@ -2,3 +2,5 @@
 tools/.og-tmp.html
 node_modules/
 *.log
+dist/
+tools/.portal-tmp.html

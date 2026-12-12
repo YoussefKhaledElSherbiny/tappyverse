@@ -3,11 +3,12 @@
   'use strict';
   var script = document.currentScript;
   var root = script ? new URL('../../', script.src).href : '/';
+  var AR = document.documentElement.lang === 'ar', home = root + (AR ? 'ar/' : '');
   function get(k, d) { try { var v = localStorage.getItem('tv_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
 
   document.querySelectorAll('[data-best]').forEach(function (el) {
     var b = get('best_' + el.getAttribute('data-best'), 0);
-    if (b > 0) { el.hidden = false; el.textContent = 'Best ' + b; }
+    if (b > 0) { el.hidden = false; el.textContent = (AR ? 'أعلى نتيجة ' : 'Best ') + b; }
   });
 
   var rb = document.getElementById('rand-btn');
@@ -18,7 +19,7 @@
       e.preventDefault();
       var here = location.pathname.replace(/\/$/, '').split('/').pop(), pick;
       do { pick = list[Math.floor(Math.random() * list.length)]; } while (list.length > 1 && pick === here);
-      location.href = root + 'games/' + pick + '/' + (location.search.indexOf('ads=preview') >= 0 ? '?ads=preview' : '');
+      location.href = home + 'games/' + pick + '/' + (location.search.indexOf('ads=preview') >= 0 ? '?ads=preview' : '');
     });
   }
 
@@ -40,7 +41,7 @@
   var today = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
   var st = get('streak', { d: 0, n: 0 }), streakAlive = st.n > 0 && today - st.d <= 1;
   var chip = document.getElementById('streak-chip');
-  if (chip && streakAlive) { chip.hidden = false; chip.textContent = '\uD83D\uDD25 ' + st.n + ' day' + (st.n > 1 ? 's' : ''); chip.title = st.d === today ? 'Streak kept today!' : 'Play today to keep your streak'; }
+  if (chip && streakAlive) { chip.hidden = false; chip.textContent = '\uD83D\uDD25 ' + st.n + (AR ? ' يوم' : ' day' + (st.n > 1 ? 's' : '')); chip.title = st.d === today ? 'Streak kept today!' : 'Play today to keep your streak'; }
 
   // Install prompt (Android / desktop Chrome & Edge).
   var deferred = null, card = document.getElementById('install-card');
@@ -64,7 +65,7 @@
       empty.classList.toggle('hidden', shown > 0);
       empty.setAttribute('aria-hidden', shown > 0 ? 'true' : 'false');
     }
-    var cnt = document.getElementById('count'); if (cnt) cnt.textContent = shown + (shown === 1 ? ' game' : ' games');
+    var cnt = document.getElementById('count'); if (cnt) cnt.textContent = shown + (AR ? ' لعبة' : shown === 1 ? ' game' : ' games');
   }
   if (grid) {
     window.tvFilter = apply;
@@ -107,10 +108,10 @@
       document.getElementById('gotd-cat').textContent = pick.c;
       var src = grid.querySelector('.card[data-slug="' + pick.s + '"]'); if (src) gotd.style.setProperty('--c', src.style.getPropertyValue('--c'));
       var gs = document.getElementById('gotd-streak');
-      if (gs && streakAlive) { gs.hidden = false; gs.textContent = '\uD83D\uDD25 ' + st.n + '-day streak' + (st.d === today ? '. Nice!' : '. Play today to keep it!'); }
+      if (gs && streakAlive) { gs.hidden = false; gs.textContent = '\uD83D\uDD25 ' + (AR ? 'سلسلة ' + st.n + ' يوم' + (st.d === today ? '. رائع!' : '. العب اليوم لتحافظ عليها!') : st.n + '-day streak' + (st.d === today ? '. Nice!' : '. Play today to keep it!')); }
     }
   } else if (q) {
-    q.form.addEventListener('submit', function (e) { e.preventDefault(); location.href = root + '?q=' + encodeURIComponent(q.value); });
+    q.form.addEventListener('submit', function (e) { e.preventDefault(); location.href = home + '?q=' + encodeURIComponent(q.value); });
   }
 
   // Offline support + faster repeat visits.

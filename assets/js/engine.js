@@ -3,6 +3,12 @@
   'use strict';
   var TV = (window.TV = window.TV || {});
   var SELF = document.currentScript ? document.currentScript.src : '';
+  // Game portals (CrazyGames, GameDistribution) set window.TV_PORTAL to route ads through their SDK.
+  var PORTAL = window.TV_PORTAL || null;
+  // Arabic pages (<html lang="ar">) get Arabic overlay text; the page can also give the game's Arabic title and help.
+  var AR = document.documentElement.lang === 'ar';
+  var T = AR ? { best: 'أعلى نتيجة', score: 'النتيجة', newBest: 'رقم قياسي جديد!', over: 'انتهت اللعبة', record: 'أفضل نتيجة لك', ad: '\u25B6 شاهد إعلانًا للمتابعة', cont: '\u2764 تابع', again: 'العب مرة أخرى', play: 'العب', share: 'تحدَّ صديقك', next: 'اللعبة التالية', copied: 'تم نسخ الرابط!', scored: function (sc, t) { return 'حققت ' + sc + ' نقطة في ' + t + ' على Tappyverse. هل تقدر تغلبني؟'; } }
+    : { best: 'Best', score: 'Score', newBest: 'New Best!', over: 'Game Over', record: 'Personal record', ad: '\u25B6 Watch ad to continue', cont: '\u2764 Continue', again: 'Play Again', play: 'Play', share: 'Challenge a friend', next: 'Up next', copied: 'Link copied!', scored: function (sc, t) { return 'I scored ' + sc + ' in ' + t + ' on Tappyverse. Can you beat it?'; } };
   var artUrl = function (slug) { try { return new URL('../img/thumbs/' + slug + '.svg', SELF).href; } catch (e) { return ''; } };
 
   /* ---------- storage ---------- */
@@ -170,7 +176,10 @@
       var plays = TV.store.get('plays_' + def.slug, 0) + 1; TV.store.set('plays_' + def.slug, plays);
       g.canRevive = !!def.revive && !g.revived && (!def.canRevive || def.canRevive(g));
       g.reviveAd = null;
-      if (g.canRevive && typeof window.adBreak === 'function') {
+      if (PORTAL && PORTAL.event) PORTAL.event('stop');
+      if (g.canRevive && PORTAL && PORTAL.rewarded) {
+        g.reviveAd = function () { pauseForAd(); var fin = false; PORTAL.rewarded(function () { if (fin) return; fin = true; resumeAfterAd(); track('reward_viewed', { game: def.slug }); revive(); }, function () { if (fin) return; fin = true; resumeAfterAd(); }); };
+      } else if (g.canRevive && typeof window.adBreak === 'function') {
         // Rewarded ad: only offered when AdSense actually has a reward ad ready.
         g.canRevive = false;
         try {
@@ -193,13 +202,17 @@
       overlay.classList.remove('show');
       g.state = 'play'; g.particles.list.length = 0;
       def.revive(g);
+      if (PORTAL && PORTAL.event) PORTAL.event('start');
       g.fx.text(W / 2, H / 2, 'CONTINUE!', '#c8f542', 40); TV.sfx.power(); g.flash = 0.3;
       track('revive', { game: def.slug, score: g.score });
     }
     function track(name, params) { if (typeof window.gtag === 'function') { try { window.gtag('event', name, params); } catch (e) {} } }
     g.track = track;
     /* H5 Games Ads (AdSense). No-op until the publisher ID is set in tools/config.js. */
+    function pauseForAd() { adPaused = true; if (master) master.gain.value = 0; }
+    function resumeAfterAd() { adPaused = false; last = performance.now(); if (master) master.gain.value = muted ? 0 : 0.5; }
     function showAd(type, name) {
+      if (PORTAL && PORTAL.interstitial) { if (type === 'reward') return; pauseForAd(); var fin = false; PORTAL.interstitial(function () { if (fin) return; fin = true; resumeAfterAd(); }); return; }
       if (typeof window.adBreak !== 'function') return;
       try {
         window.adBreak({
@@ -220,19 +233,19 @@
       if (kind === 'over') {
         overlay.innerHTML =
           '<div class="ov-card pop plain">' +
-          '<div class="ov-title">' + (g.overTitle || (g.newBest ? 'New Best!' : 'Game Over')) + '</div>' +
-          '<div class="ov-scores"><div><span>Score</span><b>' + g.score + '</b></div><div><span>Best</span><b>' + g.best + '</b></div></div>' +
-          (g.newBest ? '<div class="ov-badge">Personal record</div>' : '') +
-          (g.canRevive ? '<button class="btn btn-continue" id="ov-revive" type="button">' + (g.reviveAd ? '\u25B6 Watch ad to continue' : '\u2764 Continue') + '</button>' : '') +
-          '<button class="btn ' + (g.canRevive ? 'ghost btn-again' : 'btn-play') + '" id="ov-restart">' + PLAY_SVG + ' Play Again</button>' +
-          '<div class="ov-row"><button class="btn ghost btn-sm" id="ov-share" type="button">' + SHARE_SVG + ' Challenge a friend</button></div>' +
+          '<div class="ov-title">' + (g.overTitle || (g.newBest ? T.newBest : T.over)) + '</div>' +
+          '<div class="ov-scores"><div><span>' + T.score + '</span><b>' + g.score + '</b></div><div><span>' + T.best + '</span><b>' + g.best + '</b></div></div>' +
+          (g.newBest ? '<div class="ov-badge">' + T.record + '</div>' : '') +
+          (g.canRevive ? '<button class="btn btn-continue" id="ov-revive" type="button">' + (g.reviveAd ? T.ad : T.cont) + '</button>' : '') +
+          '<button class="btn ' + (g.canRevive ? 'ghost btn-again' : 'btn-play') + '" id="ov-restart">' + PLAY_SVG + ' ' + T.again + '</button>' +
+          (PORTAL ? '' : '<div class="ov-row"><button class="btn ghost btn-sm" id="ov-share" type="button">' + SHARE_SVG + ' ' + T.share + '</button></div>') +
           nextHtml() + '</div>';
       } else {
         overlay.innerHTML =
-          '<div class="ov-card pop"><div class="ov-art"><img src="' + artUrl(def.slug) + '" alt="" width="400" height="300"></div><div class="ov-title">' + def.title + '</div>' +
-          '<div class="ov-help">' + (def.help || '') + '</div>' +
-          '<button class="btn btn-play" id="ov-restart">' + PLAY_SVG + ' Play</button>' +
-          '<div class="ov-hint">Best: ' + g.best + '</div></div>';
+          '<div class="ov-card pop"><div class="ov-art"><img src="' + artUrl(def.slug) + '" alt="" width="400" height="300"></div><div class="ov-title">' + (window.TV_TITLE || def.title) + '</div>' +
+          '<div class="ov-help">' + (window.TV_HELP || def.help || '') + '</div>' +
+          '<button class="btn btn-play" id="ov-restart">' + PLAY_SVG + ' ' + T.play + '</button>' +
+          '<div class="ov-hint">' + T.best + ': ' + g.best + '</div></div>';
       }
       overlay.classList.add('show');
       var b = document.getElementById('ov-restart');
@@ -247,17 +260,17 @@
     // Cross-promotion: every game over suggests another game (more pages per visit).
     var nextPick = null;
     function nextHtml() {
-      var list = window.TV_NEXT || []; if (!list.length) return '';
+      var list = window.TV_NEXT || []; if (!list.length || PORTAL) return '';
       if (!nextPick) nextPick = list[Math.floor(Math.random() * list.length)];
       var embed = document.body.classList.contains('embed');
-      return '<a class="ov-next" id="ov-next" data-slug="' + nextPick.s + '" href="../' + nextPick.s + '/"' + (embed ? ' target="_blank" rel="noopener"' : '') + '><img src="' + artUrl(nextPick.s) + '" alt="" width="64" height="48"><span><em>Up next</em><b>' + nextPick.t + '</b></span><i>\u25B6</i></a>';
+      return '<a class="ov-next" id="ov-next" data-slug="' + nextPick.s + '" href="../' + nextPick.s + '/"' + (embed ? ' target="_blank" rel="noopener"' : '') + '><img src="' + artUrl(nextPick.s) + '" alt="" width="64" height="48"><span><em>' + T.next + '</em><b>' + nextPick.t + '</b></span><i>\u25B6</i></a>';
     }
     function share(btn) {
       var url = location.origin + location.pathname;
-      var text = 'I scored ' + g.score + ' in ' + def.title + ' on Tappyverse. Can you beat it?';
+      var text = T.scored(g.score, window.TV_TITLE || def.title);
       track('share', { game: def.slug, score: g.score });
       if (navigator.share) { navigator.share({ title: def.title, text: text, url: url }).catch(function () {}); return; }
-      var done = function () { btn.textContent = 'Link copied!'; };
+      var done = function () { btn.textContent = T.copied; };
       if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + url).then(done, function () {});
       else { window.prompt('Copy this link:', text + ' ' + url); }
     }
@@ -268,6 +281,7 @@
       // H5 Games Ads: a start ad on the first play, then interstitials between plays (AdSense paces them).
       if (!g.started) { g.started = true; showAd('start', def.slug + '-start'); } else showAd('next', def.slug + '-replay');
       track('game_start', { game: def.slug });
+      if (PORTAL && PORTAL.event) PORTAL.event('start');
       // Daily streak: playing on consecutive days keeps it going (shown on the homepage too).
       var today = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000), st = TV.store.get('streak', { d: 0, n: 0 });
       if (st.d !== today) {
