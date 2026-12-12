@@ -1,2 +1,1 @@
-# ads.txt for tappyverse.me
-# Set adsenseClient in tools/config.js and run node tools/build.js; this file is then written for you.
+google.com, pub-6219945373173770, DIRECT, f08c47fec0942fa0

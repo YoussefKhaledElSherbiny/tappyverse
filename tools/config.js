@@ -8,7 +8,7 @@ module.exports = {
   // Google AdSense publisher ID, e.g. 'ca-pub-1234567890123456'.
   // Setting it adds the AdSense script to every page, turns on H5 Games Ads
   // (interstitials between plays + a start ad) and writes ads.txt for you.
-  adsenseClient: '',
+  adsenseClient: 'ca-pub-6219945373173770',
 
   // Display ad unit IDs (the numeric data-ad-slot values from AdSense → Ads → By ad unit).
   // Leave one empty to keep that slot hidden. Auto ads also work with no units at all.
