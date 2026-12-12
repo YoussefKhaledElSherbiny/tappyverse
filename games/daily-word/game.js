@@ -136,7 +136,7 @@
     if (cd) { var tick = function () { if (!document.body.contains(cd)) return clearInterval(iv); var n = new Date(), m = new Date(n); m.setHours(24, 0, 0, 0); var sec = Math.floor((m - n) / 1000); cd.textContent = Math.floor(sec / 3600) + ':' + ('0' + Math.floor(sec % 3600 / 60)).slice(-2) + ':' + ('0' + sec % 60).slice(-2); }; tick(); var iv = setInterval(tick, 1000); }
   }
   function share() {
-    var txt = 'Tappyverse Daily Word #' + (G.day - 20799) + ' ' + (G.won ? G.rows.length : 'X') + '/6\n\n' + grid() + '\n\nhttps://tappyverse.me/games/daily-word/';
+    var txt = 'Tappyverse Daily Word #' + (G.day - 20799) + ' ' + (G.won ? G.rows.length : 'X') + '/6\n\n' + grid() + (window.TV_PORTAL ? '' : '\n\nhttps://tappyverse.me/games/daily-word/');
     var done = function () { s.toast(L.copied); };
     if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) navigator.share({ text: txt }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt); done(); });

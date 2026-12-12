@@ -179,7 +179,7 @@
     function tick() { if (!document.body.contains(cd)) return clearInterval(iv); var n = new Date(), m = new Date(n); m.setHours(24, 0, 0, 0); var x = Math.floor((m - n) / 1000); cd.textContent = Math.floor(x / 3600) + ':' + ('0' + Math.floor(x % 3600 / 60)).slice(-2) + ':' + ('0' + x % 60).slice(-2); }
   }
   function share() {
-    var txt = 'Tappyverse Number Crunch #' + (G.day - 20799) + '\n' + G.res.map(function (x) { return x === 'ok' ? '🟩' : '⬜'; }).join('') + ' ' + TV.fmtTime(G.t) + (G.hints ? ' · ' + G.hints + ' hint' + (G.hints > 1 ? 's' : '') : ' · no hints') + '\n\nhttps://tappyverse.me/games/number-crunch/';
+    var txt = 'Tappyverse Number Crunch #' + (G.day - 20799) + '\n' + G.res.map(function (x) { return x === 'ok' ? '🟩' : '⬜'; }).join('') + ' ' + TV.fmtTime(G.t) + (G.hints ? ' · ' + G.hints + ' hint' + (G.hints > 1 ? 's' : '') : ' · no hints') + (window.TV_PORTAL ? '' : '\n\nhttps://tappyverse.me/games/number-crunch/');
     var ok = function () { s.toast(TXT.copied); };
     if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) navigator.share({ text: txt }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(ok, ok); else ok();

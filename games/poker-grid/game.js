@@ -153,7 +153,7 @@
   }
   function share() {
     var Ls = lines(), rows = Ls.rows.map(emoji).join('');
-    var txt = 'Tappyverse Poker Grid #' + (G.day - 20799) + ': ' + total(Ls) + ' pts (' + (SWAPS - G.left) + '/' + SWAPS + ' swaps)\nRows ' + rows + '\nCols ' + Ls.cols.map(emoji).join('') + '\n\nhttps://tappyverse.me/games/poker-grid/';
+    var txt = 'Tappyverse Poker Grid #' + (G.day - 20799) + ': ' + total(Ls) + ' pts (' + (SWAPS - G.left) + '/' + SWAPS + ' swaps)\nRows ' + rows + '\nCols ' + Ls.cols.map(emoji).join('') + (window.TV_PORTAL ? '' : '\n\nhttps://tappyverse.me/games/poker-grid/');
     var ok = function () { s.toast(TXT.copied); };
     if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) navigator.share({ text: txt }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(ok, ok); else ok();
