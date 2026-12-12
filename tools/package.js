@@ -16,14 +16,16 @@ const SDK = {
   crazygames: () => `<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 <script>
 (function () {
-  var sdk = null;
-  try { if (window.CrazyGames && CrazyGames.SDK) CrazyGames.SDK.init().then(function () { sdk = CrazyGames.SDK; try { sdk.game.loadingStop(); } catch (e) {} }).catch(function () {}); } catch (e) {}
+  var sdk = null, last = null;
+  function send(e) { try { if (e === 'start') sdk.game.gameplayStart(); else sdk.game.gameplayStop(); } catch (x) {} }
+  // Events that happen before the SDK is ready are remembered and sent once it is.
+  try { if (window.CrazyGames && CrazyGames.SDK) CrazyGames.SDK.init().then(function () { sdk = CrazyGames.SDK; try { sdk.game.loadingStop(); } catch (e) {} if (last) send(last); }).catch(function () {}); } catch (e) {}
   window.TV_PORTAL = {
     name: 'crazygames',
     interstitial: function (done) { if (!sdk) return done(); try { sdk.ad.requestAd('midgame', { adStarted: function () {}, adFinished: done, adError: function () { done(); } }); } catch (e) { done(); } },
     // If no ad can be shown (e.g. CrazyGames' Basic Launch, which has no ads), the player still gets the continue.
     rewarded: function (ok, fail) { if (!sdk) return ok(); try { sdk.ad.requestAd('rewarded', { adStarted: function () {}, adFinished: ok, adError: function () { ok(); } }); } catch (e) { ok(); } },
-    event: function (e) { if (!sdk) return; try { if (e === 'start') sdk.game.gameplayStart(); else sdk.game.gameplayStop(); } catch (x) {} }
+    event: function (e) { last = e; if (sdk) send(e); }
   };
 })();
 </script>`,
