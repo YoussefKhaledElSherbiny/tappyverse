@@ -63,8 +63,8 @@ function page(g, portal) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>${esc(g.title)}</title>
-<link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="site.css">
 <style>.portal .stage-bar{padding:8px 10px}.portal .sb-t h1{font-size:18px}.portal #game-wrap{padding:6px}</style>
 </head>
 <body class="embed portal">
@@ -76,7 +76,8 @@ function page(g, portal) {
   <div id="game-wrap"${landscape ? ' class="landscape"' : ''}><canvas id="game" width="${g.w}" height="${g.h}" aria-label="${esc(g.title)} game"></canvas><div id="overlay"></div></div>
 </section>
 ${SDK[portal](g)}
-<script src="assets/js/engine.js"></script>
+<script>window.TV_ARTURL=function(){return 'cover.svg';};</script>
+<script src="engine.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
@@ -87,7 +88,6 @@ function copy(src, dst) { fs.mkdirSync(path.dirname(dst), { recursive: true }); 
 fs.rmSync(DIST, { recursive: true, force: true });
 const ACC = {};
 try { const b = fs.readFileSync(path.join(__dirname, 'build.js'), 'utf8').match(/const ACC = (\{[^}]+\})/); if (b) Object.assign(ACC, Function('return ' + b[1])()); } catch (e) {}
-const fonts = fs.readdirSync(path.join(ROOT, 'assets/fonts')).filter(f => /\.(woff2?|txt)$/.test(f));
 for (const portal of Object.keys(SDK)) {
   for (const g0 of games) {
     const g = Object.assign({ acc: ACC[g0.slug] }, g0);
@@ -95,11 +95,11 @@ for (const portal of Object.keys(SDK)) {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.html'), page(g, portal));
     copy(path.join(ROOT, 'games', g.slug, 'game.js'), path.join(dir, 'game.js'));
-    copy(path.join(ROOT, 'assets/js/engine.js'), path.join(dir, 'assets/js/engine.js'));
-    copy(path.join(ROOT, 'assets/css/site.css'), path.join(dir, 'assets/css/site.css'));
-    copy(path.join(ROOT, 'assets/css/fonts.css'), path.join(dir, 'assets/css/fonts.css'));
-    fonts.forEach(f => copy(path.join(ROOT, 'assets/fonts', f), path.join(dir, 'assets/fonts', f)));
-    copy(path.join(ROOT, 'assets/img/thumbs', g.slug + '.svg'), path.join(dir, 'assets/img/thumbs', g.slug + '.svg'));
+    // Flat layout: every file at the top level, so a portal's "select files" upload works as well as a folder or zip.
+    copy(path.join(ROOT, 'assets/js/engine.js'), path.join(dir, 'engine.js'));
+    copy(path.join(ROOT, 'assets/css/site.css'), path.join(dir, 'site.css'));
+    copy(path.join(ROOT, 'assets/css/fonts.css'), path.join(dir, 'fonts.css'));
+    copy(path.join(ROOT, 'assets/img/thumbs', g.slug + '.svg'), path.join(dir, 'cover.svg'));
   }
 }
 // Zip each game folder (index.html at the zip root).

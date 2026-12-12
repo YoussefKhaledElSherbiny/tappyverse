@@ -9,7 +9,7 @@
   var AR = document.documentElement.lang === 'ar';
   var T = AR ? { best: 'أعلى نتيجة', score: 'النتيجة', newBest: 'رقم قياسي جديد!', over: 'انتهت اللعبة', record: 'أفضل نتيجة لك', ad: '\u25B6 شاهد إعلانًا للمتابعة', cont: '\u2764 تابع', again: 'العب مرة أخرى', play: 'العب', share: 'تحدَّ صديقك', next: 'اللعبة التالية', copied: 'تم نسخ الرابط!', scored: function (sc, t) { return 'حققت ' + sc + ' نقطة في ' + t + ' على Tappyverse. هل تقدر تغلبني؟'; } }
     : { best: 'Best', score: 'Score', newBest: 'New Best!', over: 'Game Over', record: 'Personal record', ad: '\u25B6 Watch ad to continue', cont: '\u2764 Continue', again: 'Play Again', play: 'Play', share: 'Challenge a friend', next: 'Up next', copied: 'Link copied!', scored: function (sc, t) { return 'I scored ' + sc + ' in ' + t + ' on Tappyverse. Can you beat it?'; } };
-  var artUrl = function (slug) { try { return new URL('../img/thumbs/' + slug + '.svg', SELF).href; } catch (e) { return ''; } };
+  var artUrl = function (slug) { if (window.TV_ARTURL) return window.TV_ARTURL(slug); try { return new URL('../img/thumbs/' + slug + '.svg', SELF).href; } catch (e) { return ''; } };
 
   /* ---------- storage ---------- */
   TV.store = {
