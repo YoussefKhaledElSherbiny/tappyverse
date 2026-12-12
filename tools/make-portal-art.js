@@ -21,13 +21,13 @@ for (const g of games) {
     const tall = ratio < 1;
     const artW = small ? (Math.abs(ratio - 4 / 3) < 0.02 ? w : Math.min(w, h * 4 / 3)) : tall ? w * 0.9 : Math.min(w * 0.62, h * 0.8 * 4 / 3);
     const title = small ? '' : `<div class="t" style="font-size:${Math.round(Math.min(w, h) * (tall ? 0.11 : 0.1))}px">${esc(g.title)}</div>`;
-    const html = `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../assets/css/fonts.css"><style>
+    const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{margin:0;width:${w}px;height:${h}px;overflow:hidden;background:#0c0b14}
 .bg{position:absolute;inset:-60px;background:url(${uri}) center/cover;filter:blur(${Math.round(Math.max(w, h) / 40)}px) brightness(.7) saturate(1.3)}
 .wrap{position:absolute;inset:0;display:flex;flex-direction:${tall ? 'column' : 'row'};align-items:center;justify-content:center;gap:${Math.round(Math.min(w, h) * 0.05)}px}
 .wrap.solo{gap:0}
 img{width:${Math.round(artW)}px;aspect-ratio:4/3;border-radius:${small ? 0 : Math.round(artW * 0.04)}px;box-shadow:${small ? 'none' : '0 30px 80px rgba(0,0,0,.55)'}}
-.t{font-family:Fredoka,Arial,sans-serif;font-weight:700;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.6);line-height:1;text-align:center;${tall ? '' : 'max-width:' + Math.round(w * 0.3) + 'px'}}
+.t{font-family:Arial,sans-serif;font-weight:700;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.6);line-height:1;text-align:center;${tall ? '' : 'max-width:' + Math.round(w * 0.3) + 'px'}}
 </style></head><body><div class="bg"></div><div class="wrap${title ? '' : ' solo'}"><img src="${uri}">${title}</div></body></html>`;
     fs.writeFileSync(tmp, html);
     execFileSync(bin, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', `--window-size=${w},${h}`, '--screenshot=' + path.join(out, `${w}x${h}.png`), 'file:///' + tmp.replace(/\\/g, '/')], { stdio: 'ignore' });

@@ -1,136 +1,154 @@
 // Single source of truth for the games. Run `node tools/build.js` after editing.
+// cat: Cards | Puzzle | Board. libs: extra scripts the game needs besides play.js.
 module.exports = [
   {
-    slug: 'sky-hopper', title: 'Sky Hopper', cat: 'Arcade', badge: 'Hot', w: 400, h: 700,
-    tagline: 'Flap through the pipes, grab coins, chase medals.',
-    desc: 'Sky Hopper is a free one-tap flying game. Tap to flap your little bird through gaps in colorful pipes — and don\u2019t smack the ceiling. Grab coins floating in the gaps for bonus points. The sky shifts as you climb, gaps tighten, and medals mark your best runs.',
-    controls: ['Tap / click — flap', 'Space or \u2191 — flap'],
-    tips: ['Short, steady taps beat panicked mashing.', 'Aim for coins in the middle of each gap.', 'Watch the ceiling — high flaps can clip it.'],
-    svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb8ff"/><stop offset="1" stop-color="#bff0ff"/></linearGradient><linearGradient id="p" x1="0" x2="1"><stop offset="0" stop-color="#2f9e44"/><stop offset=".35" stop-color="#8ce99a"/><stop offset="1" stop-color="#40c057"/></linearGradient></defs><rect width="400" height="300" fill="url(#a)"/><circle cx="320" cy="60" r="34" fill="#fff2a8"/><g fill="#fff"><circle cx="70" cy="70" r="20"/><circle cx="95" cy="60" r="26"/><circle cx="122" cy="72" r="18"/><circle cx="250" cy="120" r="14"/><circle cx="270" cy="112" r="18"/></g><circle cx="60" cy="300" r="90" fill="#7bd389"/><circle cx="340" cy="310" r="110" fill="#5cbf6e"/><rect x="230" y="0" width="60" height="95" fill="url(#p)"/><rect x="224" y="78" width="72" height="22" rx="5" fill="url(#p)" stroke="#2b8a3e" stroke-width="3"/><rect x="230" y="200" width="60" height="100" fill="url(#p)"/><rect x="224" y="196" width="72" height="22" rx="5" fill="url(#p)" stroke="#2b8a3e" stroke-width="3"/><rect y="270" width="400" height="30" fill="#e8c27a"/><rect y="266" width="400" height="10" fill="#6cc04a"/><g transform="translate(150 150) rotate(-15)"><ellipse rx="34" ry="29" fill="#ffcf33"/><ellipse cx="3" cy="10" rx="20" ry="13" fill="#ffe48a"/><path d="M27 -3 L50 5 L27 13Z" fill="#ff8c1a"/><circle cx="13" cy="-10" r="11" fill="#fff"/><circle cx="17" cy="-10" r="5.5" fill="#222"/><ellipse cx="-10" cy="-2" rx="18" ry="10" transform="rotate(-25)" fill="#ffb000"/></g><g fill="#fff" opacity=".8"><circle cx="105" cy="168" r="5"/><circle cx="92" cy="176" r="3.5"/></g></svg>`
+    slug: 'solitaire', title: 'Solitaire', long: 'Klondike Solitaire', cat: 'Cards', acc: '#1f8a55', libs: ['cards'], badge: 'Most played',
+    kw: 'klondike solitaire, free solitaire, solitaire online, card game',
+    tagline: 'The classic Klondike card game. Draw 1 or draw 3.',
+    desc: 'Klondike Solitaire is the patience game most people simply call Solitaire, and this version plays the way it should: smooth drag and drop, tap to auto-move, unlimited undo and a finish that flies every card home once the board is solved. Choose Draw 1 for a relaxing game or Draw 3 for the traditional challenge. Your game is saved automatically, so you can close the tab and pick up exactly where you left off.',
+    how: [
+      'Build four foundation piles, one per suit, from Ace up to King.',
+      'In the seven tableau columns, stack cards in descending order with alternating colors (red on black, black on red).',
+      'Move a face-up card, or a whole run of face-up cards, onto another column. Only a King can go into an empty column.',
+      'Tap the stock in the top-left corner to deal new cards to the waste pile. When it runs out, tap again to turn the waste over.',
+      'Tap any card to send it to the best legal spot automatically, or drag it where you want.'
+    ],
+    tips: ['Turn over face-down cards as early as you can: every hidden card is a card you can\'t plan around.', 'Don\'t rush cards to the foundations. A low card on the tableau can be the bridge you need later.', 'Empty a column only when you have a King ready to move into it.', 'In Draw 3, look ahead before cycling the stock: the order of the waste changes what you can reach.'],
+    faq: [['What is the difference between Draw 1 and Draw 3?', 'Draw 1 turns one card from the stock at a time, so every card is reachable and far more games can be won. Draw 3 turns three cards and you can only play the top one, which is the harder, classic way to play.'], ['Is every Solitaire game winnable?', 'No. Around eight in ten Klondike deals can be solved with perfect play in Draw 1, and fewer in Draw 3. If you are stuck, use undo to try a different line or start a new deal.'], ['How is the score calculated?', 'You get 10 points for each card moved to a foundation, 5 for moving a card from the waste to the tableau and 5 for turning over a tableau card. Finishing quickly adds a time bonus.']]
   },
   {
-    slug: 'number-merge', title: 'Number Merge', cat: 'Puzzle', badge: 'Popular', w: 440, h: 440,
-    tagline: 'Slide, merge and double your way past 2048.',
-    desc: 'Number Merge is a relaxing sliding-number puzzle. Swipe to move every tile at once; two tiles with the same number merge into one with double the value. Hit 2048 and keep going — and if you mis-slide, undo once with Space before the next tile spawns.',
-    controls: ['Swipe — slide tiles', 'Arrow keys / WASD — slide tiles', 'Space — undo last move'],
-    tips: ['Keep your biggest tile in a corner.', 'Favor two directions and avoid the third.', 'Save undo for a move that would brick the board.'],
-    svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b3fd1"/><stop offset="1" stop-color="#22184a"/></linearGradient></defs><rect width="400" height="300" fill="url(#b)"/><g transform="translate(95 45)"><rect width="210" height="210" rx="18" fill="#2b1f5c"/><g font-family="Fredoka,Arial,sans-serif" font-weight="800" text-anchor="middle"><rect x="10" y="10" width="90" height="90" rx="14" fill="#ff3d7f"/><text x="55" y="70" font-size="40" fill="#fff">64</text><rect x="110" y="10" width="90" height="90" rx="14" fill="#c86bff"/><text x="155" y="68" font-size="34" fill="#fff">128</text><rect x="10" y="110" width="90" height="90" rx="14" fill="#ffb36b"/><text x="55" y="170" font-size="42" fill="#fff">8</text><rect x="110" y="110" width="90" height="90" rx="14" fill="#18d39e"/><text x="155" y="166" font-size="28" fill="#fff">2048</text></g></g><g fill="#ffd43b"><path d="M60 70l6 14 15 2-11 10 3 15-13-7-13 7 3-15-11-10 15-2z"/><path d="M340 210l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/></g><g fill="#fff" opacity=".5"><circle cx="340" cy="70" r="5"/><circle cx="58" cy="230" r="4"/></g></svg>`
+    slug: 'spider-solitaire', title: 'Spider Solitaire', cat: 'Cards', acc: '#2f6f4f', libs: ['cards'],
+    kw: 'spider solitaire, 1 suit, 2 suits, 4 suits, free spider solitaire',
+    tagline: 'Build full runs from King to Ace. 1, 2 or 4 suits.',
+    desc: 'Spider Solitaire uses two decks and ten columns. Your goal is to build complete runs from King down to Ace in a single suit; each finished run lifts off the table, and clearing all eight wins the game. Start with 1 suit to learn the flow, step up to 2 suits for a real puzzle, or take on 4 suits, the expert test. Undo, hints and automatic saving are all built in.',
+    how: [
+      'Move a card onto any card one rank higher, whatever its suit.',
+      'Only runs of the same suit in descending order can be moved together.',
+      'A complete run from King to Ace in one suit is removed from the table automatically.',
+      'When you run out of moves, tap the stock to deal one new card onto every column. Every column must have at least one card first.',
+      'Clear all eight runs to win.'
+    ],
+    tips: ['Build in the same suit whenever you have the choice; mixed-suit stacks get stuck.', 'Empty columns are your most powerful tool. Use them to untangle stacks, not as a parking spot.', 'Before dealing a new row, make every move that turns over a hidden card.', 'In 2 and 4 suit games, undo is your friend: try a line, and back out if it blocks you.'],
+    faq: [['Which Spider Solitaire level should I play?', 'Start with 1 suit: nearly every game can be won and it teaches how runs work. 2 suits is a good daily challenge, and 4 suits is for experienced players.'], ['Why can\'t I deal new cards?', 'Spider Solitaire doesn\'t allow dealing while any column is empty. Move a card or a run into every empty column first.'], ['How does scoring work?', 'You start with 500 points, lose 1 point per move and gain 100 for each completed run. Fewer moves means a higher score.']]
   },
   {
-    slug: 'neon-dash', title: 'Neon Dash', cat: 'Action', badge: 'New', w: 800, h: 450,
-    tagline: 'Jump, skim spikes and boost through a synthwave city.',
-    desc: 'Neon Dash is a fast endless runner set in a glowing retro city. Your cube runs on its own — you time the jumps. Leap over spikes, hop onto walls, skim hazards for near-miss bonuses, hit cyan boost pads, and bank coins for a magnet every 15 pickups.',
-    controls: ['Tap / click — jump (tap again mid-air to double jump)', 'Space or \u2191 — jump'],
-    tips: ['Skim spikes close for near-miss bonus points.', 'Hit cyan pads for a speed boost.', 'Every 15 coins unlocks a coin magnet.'],
-    svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0326"/><stop offset=".7" stop-color="#3a0d73"/><stop offset="1" stop-color="#6a1280"/></linearGradient><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient><filter id="gl"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="400" height="300" fill="url(#c)"/><path d="M110 210a90 90 0 0 1 180 0z" fill="url(#s)"/><g fill="#3a0d73"><rect x="105" y="150" width="190" height="4"/><rect x="105" y="168" width="190" height="6"/><rect x="105" y="188" width="190" height="8"/></g><g fill="#2d0f63"><rect x="0" y="150" width="40" height="60"/><rect x="44" y="120" width="30" height="90"/><rect x="300" y="130" width="36" height="80"/><rect x="340" y="100" width="60" height="110"/></g><rect y="210" width="400" height="90" fill="#12052e"/><g stroke="#7a5cff" stroke-opacity=".5"><path d="M200 210L0 300M200 210L100 300M200 210L200 300M200 210L300 300M200 210L400 300M0 230H400M0 255H400"/></g><path d="M0 210H400" stroke="#ff4fd8" stroke-width="3"/><g filter="url(#gl)"><path d="M250 210l15-32 15 32zM280 210l15-32 15 32z" fill="#ff4fd8"/><g transform="translate(150 150) rotate(20)"><rect x="-22" y="-22" width="44" height="44" fill="#29f0ff"/><rect x="-15" y="-15" width="30" height="30" fill="#0b0326"/><rect x="-10" y="-7" width="7" height="9" fill="#29f0ff"/><rect x="4" y="-7" width="7" height="9" fill="#29f0ff"/></g><ellipse cx="220" cy="110" rx="8" ry="11" fill="#ffd43b"/><ellipse cx="255" cy="100" rx="8" ry="11" fill="#ffd43b"/><ellipse cx="290" cy="110" rx="8" ry="11" fill="#ffd43b"/></g><g fill="#29f0ff" opacity=".35"><rect x="96" y="160" width="30" height="30"/><rect x="70" y="170" width="22" height="22"/></g></svg>`
+    slug: 'freecell', title: 'FreeCell', cat: 'Cards', acc: '#18794e', libs: ['cards'],
+    kw: 'freecell, freecell solitaire, free cell, freecell game numbers',
+    tagline: 'Pure skill solitaire with four free cells. Every card face up.',
+    desc: 'FreeCell is solitaire with no luck after the deal: all 52 cards are face up from the start, and four free cells give you room to plan. Our deals are numbered 1 to 32000 and match the classic numbered games, so you can replay a famous deal or challenge a friend to the same number. Safe cards move to the foundations automatically, and unlimited undo lets you explore every idea.',
+    how: [
+      'Build four foundations, one per suit, from Ace to King.',
+      'On the eight columns, stack cards in descending order with alternating colors.',
+      'Each of the four free cells (top left) can hold any single card.',
+      'You can move several cards at once if there are enough free cells and empty columns to make the move one card at a time.',
+      'Tap a card to move it to the best spot, or drag it.'
+    ],
+    tips: ['Free cells are precious: fill one only when it gets you closer to freeing an Ace or a low card.', 'An empty column is worth more than a free cell, because it can hold a whole run.', 'Plan to release Aces and Twos first; they block everything above them.', 'Stuck? Undo a few moves and try freeing a different column.'],
+    faq: [['Is every FreeCell game solvable?', 'Almost. Of the original 32,000 numbered deals, only game #11982 is known to be impossible. Every other deal can be won.'], ['What does the game number mean?', 'Each number from 1 to 32000 always produces the same deal, using the same numbering as the classic FreeCell. Use "Game #" to play a specific one.'], ['How many cards can I move at once?', 'You can move (free cells + 1) cards, doubled for every empty column. With 2 free cells and 1 empty column you can move 6 cards.']]
   },
   {
-    slug: 'brick-blitz', title: 'Brick Blitz', cat: 'Arcade', badge: 'Popular', w: 480, h: 700,
-    tagline: 'Smash bricks, fire lasers, chain combos.',
-    desc: 'Brick Blitz is a modern take on the classic brick breaker. Bounce the ball off your paddle to smash glowing bricks across unique layouts. Catch power-ups for a wider paddle, multi-ball, laser barrage, sticky paddle or an extra life — and chain breaks fast for combo multipliers.',
-    controls: ['Drag / move mouse — steer paddle', '\u2190 \u2192 or A D — steer paddle', 'Tap / Space — launch ball'],
-    tips: ['Hit the ball with the paddle edge to angle it.', 'Laser (L) and sticky (S) power-ups change the pace.', 'Keep breaking without letting the ball drop to build combo.'],
-    svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120a33"/><stop offset="1" stop-color="#3a1680"/></linearGradient><filter id="g2"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="400" height="300" fill="url(#d)"/><g><g fill="#ff4d6d"><rect x="28" y="40" width="62" height="22" rx="5"/><rect x="98" y="40" width="62" height="22" rx="5"/><rect x="168" y="40" width="62" height="22" rx="5"/><rect x="238" y="40" width="62" height="22" rx="5"/><rect x="308" y="40" width="62" height="22" rx="5"/></g><g fill="#ff9f1a"><rect x="28" y="68" width="62" height="22" rx="5"/><rect x="98" y="68" width="62" height="22" rx="5"/><rect x="238" y="68" width="62" height="22" rx="5"/><rect x="308" y="68" width="62" height="22" rx="5"/></g><g fill="#ffd43b"><rect x="28" y="96" width="62" height="22" rx="5"/><rect x="168" y="96" width="62" height="22" rx="5"/><rect x="308" y="96" width="62" height="22" rx="5"/></g><g fill="#51cf66"><rect x="98" y="124" width="62" height="22" rx="5"/><rect x="238" y="124" width="62" height="22" rx="5"/></g></g><g fill="#fff" opacity=".9"><rect x="180" y="72" width="8" height="8"/><rect x="196" y="84" width="6" height="6"/><rect x="170" y="90" width="5" height="5"/></g><g filter="url(#g2)"><circle cx="215" cy="190" r="11" fill="#fff6c2"/><rect x="150" y="255" width="120" height="16" rx="8" fill="#5ee0ff"/><rect x="60" y="200" width="40" height="22" rx="11" fill="#22c3e6"/></g><text x="80" y="216" font-family="Fredoka,Arial" font-weight="800" font-size="15" fill="#fff" text-anchor="middle">M</text><g fill="#ffd43b" opacity=".35"><circle cx="205" cy="205" r="8"/><circle cx="197" cy="218" r="6"/><circle cx="190" cy="230" r="4"/></g></svg>`
+    slug: 'mahjong', title: 'Mahjong Solitaire', cat: 'Puzzle', acc: '#c2410c', badge: 'Popular',
+    kw: 'mahjong, mahjong solitaire, mahjong connect, tile matching game, free mahjong',
+    tagline: 'Match pairs of free tiles to clear the classic turtle.',
+    desc: 'Mahjong Solitaire is the relaxing tile-matching game played with the 144 tiles of a Mahjong set. Find two identical tiles that are free and tap them to remove the pair. Clear the board to win. Every deal is generated to be solvable, so a stuck game is always a question of order, never bad luck. Choose the classic Turtle, the Pyramid, or an Easy layout for a quick break.',
+    how: [
+      'Tap two matching tiles to remove them.',
+      'A tile is free when nothing lies on top of it and its left or right side is open.',
+      'Any flower matches any flower, and any season matches any season.',
+      'Blocked tiles are shown slightly darker.',
+      'If no pairs are left, shuffle the remaining tiles and keep playing.'
+    ],
+    tips: ['Work on the tallest stacks and the long rows first. They block the most tiles.', 'When three or four copies of a tile are free, think about which pair to take: the wrong one can bury the last copy.', 'Clearing the tiles at the far left and right ends of rows opens up the board quickly.', 'Use undo instead of a shuffle when you can: it keeps the solvable deal intact.'],
+    faq: [['Is every Mahjong game winnable?', 'Yes. Each deal is built by removing pairs from a full board in reverse, so there is always at least one way to clear it.'], ['What does shuffle do?', 'Shuffle rearranges the tiles still on the board into a new layout that can still be solved. It is free when you have no moves left.'], ['Which tiles match?', 'Identical tiles match. The four flower tiles all match each other, and so do the four season tiles.']]
   },
   {
-    slug: 'snake-rush', title: 'Snake Rush', cat: 'Arcade', badge: '', w: 440, h: 440,
-    tagline: 'Eat apples, blueberries and stars — grow without crashing.',
-    desc: 'Snake Rush is the classic snake game rebuilt with smooth movement on a bigger board. Eat apples to grow, blueberries for score without length, and golden stars every five apples before they vanish. Hit length milestones at 10, 20 and 30 for a power moment — and don\u2019t bite your tail.',
-    controls: ['Swipe — turn', 'Arrow keys / WASD — turn'],
-    tips: ['Blueberries score without growing — use them to stay nimble.', 'Golden stars vanish fast — path to them early.', 'Length milestones at 10 / 20 / 30 give a power moment.'],
-    svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="ck" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#234536"/><rect width="20" height="20" fill="#1e3a2f"/><rect x="20" y="20" width="20" height="20" fill="#1e3a2f"/></pattern></defs><rect width="400" height="300" fill="url(#ck)"/><path d="M60 230 H180 V130 H300" fill="none" stroke="#2f9e44" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 230 H180 V130 H300" fill="none" stroke="#51cf66" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><circle cx="305" cy="130" r="22" fill="#69db7c"/><circle cx="312" cy="120" r="7" fill="#fff"/><circle cx="312" cy="140" r="7" fill="#fff"/><circle cx="315" cy="120" r="3.5" fill="#111"/><circle cx="315" cy="140" r="3.5" fill="#111"/><path d="M327 130h14m0 0l6-6m-6 6l6 6" stroke="#ff4d6d" stroke-width="3" fill="none"/><circle cx="355" cy="200" r="16" fill="#ff4d6d"/><circle cx="349" cy="194" r="5" fill="#fff" opacity=".6"/><ellipse cx="362" cy="183" rx="8" ry="4" transform="rotate(-35 362 183)" fill="#51cf66"/><path d="M90 70l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#ffd43b"/></svg>`
+    slug: 'sudoku', title: 'Sudoku', cat: 'Puzzle', acc: '#3355ff', badge: 'Daily',
+    kw: 'sudoku, free sudoku, daily sudoku, sudoku online, easy sudoku, hard sudoku',
+    tagline: 'Fresh puzzles in four levels, plus a daily Sudoku.',
+    desc: 'Play unlimited Sudoku with puzzles generated fresh for you, each with exactly one solution. Pick Easy, Medium, Hard or Expert, or play the Daily puzzle that everyone gets on the same day. Pencil notes, mistake checking, highlighted matching numbers and a count of how many of each digit remain make it comfortable on a phone or a big screen, and your game is saved automatically.',
+    how: [
+      'Fill the grid so every row, every column and every 3×3 box contains the digits 1 to 9 exactly once.',
+      'Tap a cell, then tap a number. On a keyboard, use the arrow keys and type 1 to 9.',
+      'Turn on Notes (or press N) to pencil in candidates.',
+      'Wrong numbers turn red and count as a mistake. Finish with no mistakes for three stars.',
+      'Stuck? A hint fills in one correct cell.'
+    ],
+    tips: ['Start with the rows, columns and boxes that are nearly full.', 'Pick a digit and scan the whole grid for where it can go: matching numbers are highlighted to help.', 'Use notes on harder puzzles. When a cell has a single candidate left, it\'s solved.', 'Placing a number clears it from the notes in its row, column and box automatically.'],
+    faq: [['Does every puzzle have one solution?', 'Yes. Every puzzle is checked by a solver before you see it, so there is always exactly one correct answer and it can be found by logic.'], ['What is the daily Sudoku?', 'Once a day a new puzzle appears that is the same for every player. Its difficulty changes through the week.'], ['Can I play Sudoku with a keyboard?', 'Yes: arrow keys move, 1 to 9 place a number, Backspace erases, N turns notes on or off, and Ctrl+Z undoes.']]
   },
   {
-    slug: 'color-rush', title: 'Color Rush', cat: 'Puzzle', badge: 'New', w: 400, h: 700,
-    tagline: 'Tap the ink color, not the word. Three lives. No mercy.',
-    desc: 'Color Rush is a quick reaction and brain-training game. A color word appears in a different ink color — tap the button that matches the ink, not what the word says. You get three lives; wrong taps and timeouts cost one. Streak every 8 restores a life. New colors unlock as you score, and sometimes the rule flips.',
-    controls: ['Tap — pick a color', 'Keys 1 2 3 4 — pick a color'],
-    tips: ['Focus on the color, blur the letters.', 'Watch the orange banner — it means the rule flipped.', 'Streaks restore lives — protect your run.'],
-    svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1440"/><stop offset="1" stop-color="#3b2580"/></linearGradient></defs><rect width="400" height="300" fill="url(#e)"/><rect x="60" y="30" width="280" height="100" rx="22" fill="#fff"/><text x="200" y="100" font-family="Fredoka,Arial" font-weight="800" font-size="58" fill="#4f8bff" text-anchor="middle">RED</text><rect x="90" y="112" width="220" height="8" rx="4" fill="#40c057"/><g><rect x="70" y="150" width="125" height="62" rx="18" fill="#ff4d6d"/><rect x="205" y="150" width="125" height="62" rx="18" fill="#4f8bff" stroke="#fff" stroke-width="5"/><rect x="70" y="222" width="125" height="62" rx="18" fill="#40c057"/><rect x="205" y="222" width="125" height="62" rx="18" fill="#ffd43b"/></g><g fill="#fff" opacity=".25"><rect x="82" y="157" width="100" height="14" rx="7"/><rect x="217" y="157" width="100" height="14" rx="7"/><rect x="82" y="229" width="100" height="14" rx="7"/><rect x="217" y="229" width="100" height="14" rx="7"/></g><path d="M300 200 l14 28 l6 -12 l14 -2z" fill="#fff" stroke="#222" stroke-width="2"/></svg>`
+    slug: 'block-puzzle', title: 'Block Puzzle', cat: 'Puzzle', acc: '#7048e8', badge: 'New',
+    kw: 'block puzzle, block blast, wood block puzzle, 8x8 block game, free block puzzle',
+    tagline: 'Fit the blocks, clear rows and columns, chase combos.',
+    desc: 'Block Puzzle is easy to learn and hard to put down. Drag pieces onto the 8×8 board and fill complete rows or columns to clear them. Clear several lines at once, or keep clearing on consecutive moves, to build big combos. Clear the whole board for a bonus. The game ends when none of your three pieces fit, so think about the next piece as well as this one.',
+    how: [
+      'Drag one of the three pieces onto the board. Pieces can\'t be rotated.',
+      'Fill a whole row or column to clear it.',
+      'When all three pieces are placed, you get three new ones.',
+      'Clearing lines on back-to-back moves builds a combo multiplier.',
+      'The game ends when none of the remaining pieces fit.'
+    ],
+    tips: ['Keep space for the big pieces: the 3×3 square and the 5-long bars are the ones that end games.', 'Build along the edges and corners and keep the middle open.', 'Multi-line clears are worth far more than single lines.', 'If a piece only fits in one spot, place it before the board fills up.'],
+    faq: [['Is there a time limit?', 'No. Take as long as you like for each move.'], ['How do I get a high score?', 'Clear two or more lines at once and keep clearing on consecutive moves. A full board clear adds 300 points.'], ['Can I continue after a game over?', 'Once per game you can watch a short ad to clear the middle of the board and keep playing.']]
   },
   {
-    slug: 'stack-tower', title: 'Stack Tower', cat: 'Casual', badge: 'Hot', w: 400, h: 700,
-    tagline: 'Drop blocks with perfect timing — ghost guide included.',
-    desc: 'Stack Tower is a simple, addictive timing game. Blocks slide in from the sides — tap to drop each one onto the tower. A ghost preview shows where you\u2019ll land. Perfect stacks keep width; overhang gets sliced off. Every 10 floors grants bonus width, and tall towers start to sway.',
-    controls: ['Tap / click — drop block', 'Space — drop block'],
-    tips: ['Use the ghost to line up the landing edge.', 'Three perfect drops in a row widen your block.', 'Floor milestones every 10 restore some width.'],
-    svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a5e"/><stop offset="1" stop-color="#e0559b"/></linearGradient></defs><rect width="400" height="300" fill="url(#f)"/><g fill="#fff" opacity=".1"><circle cx="60" cy="60" r="40"/><circle cx="340" cy="120" r="55"/></g><g id="blk"></g><g><path d="M130 270h140v30H130z" fill="hsl(200,75%,52%)"/><path d="M130 270l14-14h140l-14 14z" fill="hsl(200,75%,68%)"/><path d="M270 270l14-14v30l-14 14z" fill="hsl(200,75%,40%)"/><path d="M130 240h140v30H130z" fill="hsl(230,75%,52%)"/><path d="M130 240l14-14h140l-14 14z" fill="hsl(230,75%,68%)"/><path d="M270 240l14-14v30l-14 14z" fill="hsl(230,75%,40%)"/><path d="M140 210h125v30H140z" fill="hsl(260,75%,52%)"/><path d="M140 210l14-14h125l-14 14z" fill="hsl(260,75%,68%)"/><path d="M265 210l14-14v30l-14 14z" fill="hsl(260,75%,40%)"/><path d="M140 180h110v30H140z" fill="hsl(290,75%,52%)"/><path d="M140 180l14-14h110l-14 14z" fill="hsl(290,75%,68%)"/><path d="M250 180l14-14v30l-14 14z" fill="hsl(290,75%,40%)"/><path d="M170 120h110v30H170z" fill="hsl(320,75%,52%)"/><path d="M170 120l14-14h110l-14 14z" fill="hsl(320,75%,68%)"/><path d="M280 120l14-14v30l-14 14z" fill="hsl(320,75%,40%)"/></g><g transform="translate(300 170) rotate(25)"><path d="M0 0h22v30H0z" fill="hsl(290,75%,52%)"/></g><path d="M200 80v20m-8-8l8 8 8-8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><text x="200" y="60" font-family="Fredoka,Arial" font-weight="800" font-size="36" fill="#fff" text-anchor="middle">12</text></svg>`
-  },
-  {
-    slug: 'block-pop', title: 'Block Pop', cat: 'Puzzle', badge: 'New', w: 440, h: 660,
-    tagline: 'Drag blocks onto the board, clear lines, chain combos.',
-    desc: 'Block Pop is a relaxing block puzzle game. Drag three pieces at a time onto an 8×8 board. Fill a whole row or column and it pops. Clear several lines at once for big bonuses, keep clearing on every move for a combo streak, and wipe the whole board for a huge reward. There’s no timer, so take your time. The run ends when none of your pieces fit.',
-    controls: ['Drag — move a block onto the board', 'Release — drop it'],
-    tips: ['Keep the middle open; big 3×3 squares need room.', 'Plan where all three pieces will go before placing the first.', 'Clearing on back-to-back moves builds a combo multiplier.']
-  },
-  {
-    slug: 'sudoku', title: 'Sudoku', cat: 'Puzzle', badge: 'New', w: 450, h: 640,
-    tagline: 'Classic 9×9 number puzzles: Easy, Medium and Hard back to back.',
-    desc: 'Play free Sudoku online, with a fresh puzzle every time. Each grid is generated with exactly one solution. Fill every row, column and 3×3 box with the numbers 1 to 9. Use pencil mode for notes, watch the remaining-count under each number, and solve Easy, Medium and Hard in a row. Fast, clean solves earn the biggest scores; three mistakes end the run.',
-    controls: ['Tap — select a cell', 'Tap a number — fill it in', '1–9 keys — fill in', 'Arrow keys — move', 'F — toggle pencil notes'],
-    tips: ['Start with rows, columns or boxes that are almost full.', 'Use pencil notes when a cell has only two candidates.', 'The counter under each number shows how many are left to place.']
-  },
-  {
-    slug: 'mine-hunt', title: 'Mine Hunt', cat: 'Puzzle', badge: 'New', w: 440, h: 620,
-    tagline: 'Dig safely, flag the mines, clear the field. Classic logic, fresh look.',
-    desc: 'Mine Hunt is a free minesweeper-style logic game. Dig squares on a grassy field; each number tells you how many mines touch that square. Flag the mines with a long-press or Flag mode, and tap a satisfied number to open all its neighbours at once. Your first dig is always safe. Clear the field to move to the next round, and each round adds more mines.',
-    controls: ['Tap — dig a square', 'Long-press — plant a flag', 'Arrow keys + Space — dig', 'F — flag'],
-    tips: ['Your first tap is always safe and usually opens an area.', 'A “1” touching only one hidden square means that square is a mine.', 'Tap a number with all its flags placed to clear around it fast.']
-  },
-  {
-    slug: 'memory-flip', title: 'Memory Flip', cat: 'Casual', badge: 'New', w: 420, h: 640,
-    tagline: 'Peek, remember, match every pair before the clock runs out.',
-    desc: 'Memory Flip is a quick memory card-matching game for all ages. Every level starts with a short peek at the cards before they flip face down. Then turn two at a time to find matching pairs. Back-to-back matches build a streak that earns bonus points and extra seconds. The grid grows from 12 to 36 cards as you go.',
-    controls: ['Tap — flip a card'],
-    tips: ['Use the peek to memorize a few pairs, not all of them.', 'Work through the grid row by row.', 'Streaks add time, so chase them early in a level.']
-  },
-  {
-    slug: 'orbit-blaster', title: 'Orbit Blaster', cat: 'Action', badge: 'New', w: 440, h: 700,
-    tagline: 'Auto-fire space shooter: dodge, power up, beat the boss waves.',
-    desc: 'Orbit Blaster is a fast arcade space shooter that fits one hand. Your ship fires on its own, so you just steer. Blast asteroids, zig-zagging drones and gunships, grab power-ups for spread shot, shields and extra lives, and face a boss mothership every fifth wave. Each wave is faster and busier than the last.',
-    controls: ['Drag — steer the ship', '← → or A D — steer'],
-    tips: ['Stay low and move in short drags; you dodge better with room above.', 'Gunships drop power-ups most often, so take them out first.', 'Save the shield for boss waves.']
-  },
-  {
-    slug: 'solitaire', title: 'Solitaire', cat: 'Classic', badge: 'New', w: 490, h: 760,
-    tagline: 'Classic Klondike solitaire: tap to auto-move, drag to stack, auto-finish.',
-    desc: 'Play classic Klondike Solitaire free in your browser. Build the four foundations up from Ace to King by suit, and stack the seven tableau columns down in alternating colors. Tap any card to send it to the best spot automatically, or drag it yourself. Draw one card at a time from the stock, and when every card is face up the game finishes itself. Fewer moves and a faster finish mean a bigger score.',
-    controls: ['Tap a card — auto-move it', 'Drag — move a card or stack', 'Tap the deck — draw a card'],
-    tips: ['Turn over face-down tableau cards whenever you can.', 'Only move a King into an empty column when it frees up hidden cards.', 'Don’t rush cards to the foundation if you still need them to build columns.']
-  },
-  {
-    slug: 'four-in-a-row', title: 'Four in a Row', cat: 'Classic', badge: 'New', w: 490, h: 620,
-    tagline: 'Connect four discs before the AI does, and it gets smarter every round.',
-    desc: 'Four in a Row is the classic connect-four strategy game against a computer opponent. Drop red discs into the grid and line up four across, down or diagonally before the AI lines up its yellow discs. Every win moves you to a tougher round where the AI thinks more moves ahead. How many rounds can you win in a row?',
-    controls: ['Tap a column — drop a disc', '← → then Space — drop a disc', '1–7 keys — drop in that column'],
-    tips: ['Grab the middle column early; it is part of the most lines.', 'Watch for the AI setting up two threats at once.', 'Build threats on rows the AI will be forced to fill under you.']
-  },
-  {
-    slug: 'daily-word', title: 'Daily Word', cat: 'Puzzle', badge: 'New', w: 420, h: 700,
+    slug: 'daily-word', title: 'Daily Word', cat: 'Puzzle', acc: '#16a36a', badge: 'Daily',
+    kw: 'daily word game, word puzzle, 5 letter word game, guess the word',
     tagline: 'Guess the hidden 5-letter word in six tries. New word every day.',
-    desc: 'Daily Word is a free word-guessing puzzle. You get six tries to find a hidden five-letter word. After each guess the tiles change color: green means the letter is in the right spot, gold means it is in the word but somewhere else. Everyone gets the same word each day, and once you solve it you can keep going with unlimited bonus words to build your score.',
-    controls: ['Type or tap letters — fill in a guess', 'Enter — submit', 'Backspace — delete a letter'],
-    tips: ['Start with a word that uses common letters like E, A, R, T and S.', 'Gold letters are in the word, so move them to a new spot next guess.', 'Use gray letters on the keyboard to rule words out quickly.']
+    desc: 'Daily Word is a quick word puzzle with one new hidden word every day, the same for everyone. You have six guesses to find the five-letter word, and each guess colors the letters to show how close you are. Keep your streak alive, compare your result with friends using the share button, and play unlimited practice words whenever you want more.',
+    how: [
+      'Type any five-letter word and press Enter.',
+      'Green means the letter is in the word and in the right spot.',
+      'Yellow means the letter is in the word but in a different spot.',
+      'Gray means the letter is not in the word.',
+      'Find the word within six guesses. A new daily word arrives at midnight.'
+    ],
+    tips: ['Open with a word that has several common vowels and consonants.', 'Use your second guess to test new letters rather than repeating known ones.', 'Remember letters can appear twice.', 'The keyboard shows every letter you have tried, colored by what you learned.'],
+    faq: [['When does the daily word change?', 'At midnight in your own time zone.'], ['Can I play more than one word a day?', 'Yes. Tap Practice for unlimited extra words. Practice games don\'t affect your daily streak.'], ['How do I share my result?', 'After finishing the daily word, tap Share to copy a colored grid of your guesses without revealing the word.']]
   },
   {
-    slug: 'tile-match', title: 'Tile Match', cat: 'Puzzle', badge: 'New', w: 420, h: 720,
-    tagline: 'Tap tiles, match three of a kind, clear the stacked board.',
-    desc: 'Tile Match is a relaxing triple-matching puzzle with stacked tiles. Tap an uncovered tile to drop it into the tray at the bottom; three matching tiles in the tray clear away. Plan ahead, because if the seven-slot tray fills up the game ends. Each level adds more layers and more tile types, and Undo and Shuffle boosters help you out of tight spots.',
-    controls: ['Tap a tile — move it to the tray', 'Undo / Shuffle buttons — boosters'],
-    tips: ['Only take a tile when you can see where its two partners are.', 'Clear tiles that are covering many others first.', 'Save Shuffle for when the top layer has no pairs left.']
+    slug: 'chess', title: 'Chess', cat: 'Board', acc: '#8a5a2b', badge: 'Popular',
+    kw: 'chess, play chess online, chess vs computer, free chess, chess for beginners',
+    tagline: 'Play chess against the computer, from beginner to master.',
+    desc: 'Play a full game of chess against the computer, right in your browser. Five levels range from a friendly Beginner that makes human-like mistakes to a Master that looks several moves ahead. Every rule is supported: castling, en passant, promotion, checkmate, stalemate and all the draw rules. Take back moves, ask for a hint, and choose to play White or Black.',
+    how: [
+      'Tap a piece to see where it can move, then tap a highlighted square. You can also drag pieces.',
+      'Checkmate the computer\'s king: put it in check with no way to escape.',
+      'Castle by moving your king two squares toward a rook.',
+      'When a pawn reaches the last rank, choose the piece it becomes.',
+      'Use Undo to take back your last move, and Hint for a suggestion.'
+    ],
+    tips: ['Control the center with pawns and pieces early.', 'Develop knights and bishops before moving the queen out.', 'Castle early to keep your king safe.', 'Before every move, check what your opponent is attacking.'],
+    faq: [['How strong is the computer?', 'Level 1 is for complete beginners and makes deliberate mistakes. Level 3 plays solid club-level tactics. Level 5 searches several moves deep and is a real challenge for most players.'], ['Does it follow all chess rules?', 'Yes, including castling, en passant, underpromotion, checkmate, stalemate, threefold repetition, the fifty-move rule and insufficient material.'], ['Can I play as Black?', 'Yes. Choose White, Black or Random when you start a new game.']]
   },
   {
-    slug: 'bubble-pop', title: 'Bubble Pop', cat: 'Arcade', badge: 'Hot', w: 440, h: 720,
-    tagline: 'Aim, bounce and pop bubbles in groups of three or more.',
-    desc: 'Bubble Pop is a classic-style bubble shooter. Aim with your finger or mouse and release to fire. Hit a group of three or more bubbles of the same color to pop them, and any bubbles left hanging fall for bonus points. Bank shots off the walls to reach tricky spots. Miss too often and a new row pushes down; clear the whole board for a big bonus.',
-    controls: ['Drag / move — aim', 'Release / click — shoot', '← → then Space — aim and shoot', 'Tap the next bubble — swap colors'],
-    tips: ['Aim for bubbles that hold up big clusters to drop them all at once.', 'Bounce shots off the side walls to reach gaps.', 'Swap to the next bubble when the current color has no good spot.']
+    slug: 'poker-grid', title: 'Poker Grid', cat: 'Cards', acc: '#1d4ed8', libs: ['cards'], badge: 'New daily',
+    kw: 'poker puzzle, poker squares, daily card puzzle, poker hands game',
+    tagline: 'Swap cards to make poker hands in every row and column. New grid daily.',
+    desc: 'Poker Grid is our own daily card puzzle. Twenty-five cards sit in a 5×5 grid, and every row and every column is scored as a poker hand. You have twelve swaps: trade any two cards to turn pairs into full houses and scattered suits into flushes. Everyone gets the same grid each day, so you can compare scores with friends, and practice grids are unlimited.',
+    how: [
+      'Tap a card, then tap another card to swap them. You have 12 swaps.',
+      'Each of the 5 rows and 5 columns scores as a poker hand.',
+      'Scores: pair 2, two pair 5, three of a kind 10, straight 15, flush 20, full house 25, four of a kind 50, straight flush 75, royal flush 100.',
+      'Every swap changes one row and one column for each card, so look for moves that help both.',
+      'Tap Finish whenever you are happy with your score, or keep going until your swaps run out.'
+    ],
+    tips: ['Flushes are worth more than straights and are easier to build in a grid: line up suits in rows and ranks in columns.', 'A full house (25) beats a flush (20). Pairs that share a row and column are gold.', 'The score labels at the end of every row and column update live, so try a swap and undo if it hurts.', 'Use your last swaps to rescue the rows and columns still showing a dash.'],
+    faq: [['Is the daily Poker Grid the same for everyone?', 'Yes. Every player gets the same 25 cards each day, which makes it easy to compare scores. A new grid appears at midnight.'], ['What is a good score?', 'Most players finish between 60 and 120 points. Anything over 150 is excellent.'], ['Can I play more than one grid a day?', 'Yes. Practice grids are unlimited and don\'t affect your daily streak.']]
   },
   {
-    slug: 'water-sort', title: 'Water Sort', cat: 'Puzzle', badge: 'New', w: 420, h: 700,
-    tagline: 'Pour colored water between tubes until every color is sorted.',
-    desc: 'Water Sort is a calm color-sorting puzzle. Tap a tube, then tap another to pour. You can only pour onto the same color or into an empty tube, and each tube holds four layers. Sort every color into its own tube to finish the level. Levels add more colors as you go, and Undo gets you out of a dead end.',
-    controls: ['Tap a tube — pick it up', 'Tap another tube — pour', 'Undo / Restart buttons'],
-    tips: ['Keep at least one tube empty for as long as you can.', 'Finish one color at a time rather than spreading them out.', 'If you get stuck, undo a few moves instead of restarting.']
+    slug: 'number-crunch', title: 'Number Crunch', cat: 'Puzzle', acc: '#ea580c', badge: 'New daily',
+    kw: 'math puzzle, make 24, number puzzle, daily math game, arithmetic game',
+    tagline: 'Combine four numbers to hit the target. Five rounds a day, against the clock.',
+    desc: 'Number Crunch is a quick daily math puzzle. Each round gives you four numbers and a target. Combine two numbers at a time with add, subtract, multiply or divide until a single number is left, and make it equal the target. Round one is always 24, and the targets get trickier from there. Finish all five rounds as fast as you can and share your time.',
+    how: [
+      'Tap a number, tap an operation (+ − × ÷), then tap a second number. They combine into one.',
+      'Keep combining until only one number is left. If it matches the target, the round is solved.',
+      'Division must come out even, and results must stay positive.',
+      'Undo takes back one step; Reset starts the round again.',
+      'Solve all five rounds to finish the daily challenge.'
+    ],
+    tips: ['Work backwards: if the target is 24, look for ways to make 4 and 6, 3 and 8, or 2 and 12.', 'Multiplication gets big numbers fast; subtraction and division bring them back.', 'Two equal numbers divide to 1, which is handy for multiplying something unchanged.', 'Stuck? A hint shows the next step of a working solution.'],
+    faq: [['Does every round have a solution?', 'Yes. Every round is checked by a solver before it is used.'], ['Can I use the numbers in any order?', 'Yes. Combine any two numbers at a time, in any order.'], ['Is it the same puzzle for everyone?', 'The daily challenge is the same for every player. Practice rounds are random.']]
   }
 ];

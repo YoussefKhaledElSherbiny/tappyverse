@@ -21,7 +21,8 @@ const SDK = {
   window.TV_PORTAL = {
     name: 'crazygames',
     interstitial: function (done) { if (!sdk) return done(); try { sdk.ad.requestAd('midgame', { adStarted: function () {}, adFinished: done, adError: function () { done(); } }); } catch (e) { done(); } },
-    rewarded: function (ok, fail) { if (!sdk) return ok(); try { sdk.ad.requestAd('rewarded', { adStarted: function () {}, adFinished: ok, adError: function () { fail(); } }); } catch (e) { fail(); } },
+    // If no ad can be shown (e.g. CrazyGames' Basic Launch, which has no ads), the player still gets the continue.
+    rewarded: function (ok, fail) { if (!sdk) return ok(); try { sdk.ad.requestAd('rewarded', { adStarted: function () {}, adFinished: ok, adError: function () { ok(); } }); } catch (e) { ok(); } },
     event: function (e) { if (!sdk) return; try { if (e === 'start') sdk.game.gameplayStart(); else sdk.game.gameplayStop(); } catch (x) {} }
   };
 })();
@@ -56,29 +57,20 @@ const SDK = {
 };
 
 function page(g, portal) {
-  const landscape = g.w > g.h;
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>${esc(g.title)}</title>
-<link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="site.css">
-<style>.portal .stage-bar{padding:8px 10px}.portal .sb-t h1{font-size:18px}.portal #game-wrap{padding:6px}</style>
+<link rel="stylesheet" href="game.css">
+<style>:root{--brand:#3355ff;--text:#141826;--muted:#5d6475;--line:#e5e8ef;--font:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}html,body{margin:0;height:100%;background:#f6f7fb;overflow:hidden}#game-root{position:fixed;inset:0}#game-root .gs{border-radius:0;border:0}</style>
 </head>
-<body class="embed portal">
-<section id="stage" style="--c:${g.acc || '#8b6cff'}">
-  <div class="stage-bar"><div class="sb-t"><h1>${esc(g.title)}</h1></div>
-    <div class="hud"><div><span>Score</span><b id="hud-score">0</b></div><div><span>Best</span><b id="hud-best">0</b></div></div>
-    <button class="ibtn" id="btn-mute" aria-label="Mute" type="button"></button>
-  </div>
-  <div id="game-wrap"${landscape ? ' class="landscape"' : ''}><canvas id="game" width="${g.w}" height="${g.h}" aria-label="${esc(g.title)} game"></canvas><div id="overlay"></div></div>
-</section>
+<body>
+<div id="game-root"></div>
 ${SDK[portal](g)}
-<script>window.TV_ARTURL=function(){return 'cover.svg';};</script>
-<script src="engine.js"></script>
-<script src="game.js"></script>
+<script src="play.js"></script>
+${(g.libs || []).map(l => `<script src="${l}.js"></script>\n`).join('')}<script src="game.js"></script>
 </body>
 </html>
 `;
@@ -86,19 +78,16 @@ ${SDK[portal](g)}
 
 function copy(src, dst) { fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.copyFileSync(src, dst); }
 fs.rmSync(DIST, { recursive: true, force: true });
-const ACC = {};
-try { const b = fs.readFileSync(path.join(__dirname, 'build.js'), 'utf8').match(/const ACC = (\{[^}]+\})/); if (b) Object.assign(ACC, Function('return ' + b[1])()); } catch (e) {}
 for (const portal of Object.keys(SDK)) {
-  for (const g0 of games) {
-    const g = Object.assign({ acc: ACC[g0.slug] }, g0);
+  for (const g of games) {
     const dir = path.join(DIST, portal, g.slug);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.html'), page(g, portal));
-    copy(path.join(ROOT, 'games', g.slug, 'game.js'), path.join(dir, 'game.js'));
     // Flat layout: every file at the top level, so a portal's "select files" upload works as well as a folder or zip.
-    copy(path.join(ROOT, 'assets/js/engine.js'), path.join(dir, 'engine.js'));
-    copy(path.join(ROOT, 'assets/css/site.css'), path.join(dir, 'site.css'));
-    copy(path.join(ROOT, 'assets/css/fonts.css'), path.join(dir, 'fonts.css'));
+    copy(path.join(ROOT, 'games', g.slug, 'game.js'), path.join(dir, 'game.js'));
+    copy(path.join(ROOT, 'assets/js/play.js'), path.join(dir, 'play.js'));
+    (g.libs || []).forEach(l => copy(path.join(ROOT, 'assets/js', l + '.js'), path.join(dir, l + '.js')));
+    copy(path.join(ROOT, 'assets/css/game.css'), path.join(dir, 'game.css'));
     copy(path.join(ROOT, 'assets/img/thumbs', g.slug + '.svg'), path.join(dir, 'cover.svg'));
   }
 }

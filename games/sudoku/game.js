@@ -1,138 +1,196 @@
+/* Sudoku: unique-solution puzzles in 4 difficulties, a daily puzzle, notes, mistakes, hints, undo. */
 (function () {
-  var W = 450, H = 640, CS = 46, GX = (W - 9 * CS) / 2, GY = 70, PAD_Y = 520, LEVELS = [
-    { name: 'Easy', holes: 38 }, { name: 'Medium', holes: 46 }, { name: 'Hard', holes: 52 }
-  ];
-  var sol, puz, cur, given, sel, mistakes, level, t0, solvedCount, wrongFlash, doneAnim, notes, noteMode;
-  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = (Math.random() * (i + 1)) | 0, t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function ok(b, i, v) {
-    var r = (i / 9) | 0, c = i % 9, br = r - r % 3, bc = c - c % 3;
-    for (var k = 0; k < 9; k++) {
-      if (b[r * 9 + k] === v || b[k * 9 + c] === v) return false;
-      if (b[(br + ((k / 3) | 0)) * 9 + bc + k % 3] === v) return false;
-    }
-    return true;
+  'use strict';
+  var T = TV.T, AR = document.documentElement.lang === 'ar';
+  var LEVELS = { easy: 40, medium: 32, hard: 27, expert: 23 };
+  var LNAME = AR ? { easy: 'سهل', medium: 'متوسط', hard: 'صعب', expert: 'خبير', daily: 'تحدي اليوم' } : { easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert', daily: 'Daily' };
+  var level = TV.store.get('su_level', 'easy');
+  var G, hist = [], selIdx = -1, notesOn = false, s, cells = [], pad = [];
+
+  /* ---------- solver / generator ---------- */
+  var ROW = [], COL = [], BOX = [], PEERS = [];
+  for (var i = 0; i < 81; i++) { ROW[i] = Math.floor(i / 9); COL[i] = i % 9; BOX[i] = Math.floor(ROW[i] / 3) * 3 + Math.floor(COL[i] / 3); }
+  for (i = 0; i < 81; i++) { PEERS[i] = []; for (var j = 0; j < 81; j++) if (j !== i && (ROW[j] === ROW[i] || COL[j] === COL[i] || BOX[j] === BOX[i])) PEERS[i].push(j); }
+  function solve(g, limit, rnd) {
+    var r = [0, 0, 0, 0, 0, 0, 0, 0, 0], c = r.slice(), b = r.slice(), n = 0, out = null;
+    for (var k = 0; k < 81; k++) if (g[k]) { var m = 1 << g[k]; r[ROW[k]] |= m; c[COL[k]] |= m; b[BOX[k]] |= m; }
+    var a = g.slice();
+    (function go() {
+      if (n >= limit) return;
+      var best = -1, bestMask = 0, bc = 10;
+      for (var k = 0; k < 81; k++) if (!a[k]) {
+        var used = r[ROW[k]] | c[COL[k]] | b[BOX[k]], cnt = 0;
+        for (var v = 1; v <= 9; v++) if (!(used & (1 << v))) cnt++;
+        if (cnt < bc) { bc = cnt; best = k; bestMask = used; if (!cnt) return; }
+      }
+      if (best < 0) { n++; if (!out) out = a.slice(); return; }
+      var vals = [1, 2, 3, 4, 5, 6, 7, 8, 9]; if (rnd) TV.shuffle(vals, rnd);
+      for (var q = 0; q < 9; q++) {
+        var v2 = vals[q], m2 = 1 << v2; if (bestMask & m2) continue;
+        a[best] = v2; r[ROW[best]] |= m2; c[COL[best]] |= m2; b[BOX[best]] |= m2;
+        go();
+        a[best] = 0; r[ROW[best]] &= ~m2; c[COL[best]] &= ~m2; b[BOX[best]] &= ~m2;
+        if (n >= limit) return;
+      }
+    })();
+    return { count: n, grid: out };
   }
-  function fill(b) {
-    var i = b.indexOf(0); if (i < 0) return true;
-    var vs = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    for (var k = 0; k < 9; k++) { if (ok(b, i, vs[k])) { b[i] = vs[k]; if (fill(b)) return true; b[i] = 0; } }
+  function generate(lv, seed) {
+    var rnd = TV.rng(seed);
+    var full = solve(new Array(81).fill(0), 1, rnd).grid, puz = full.slice();
+    var order = TV.shuffle(Array.from({ length: 81 }, function (_, k) { return k; }), rnd), target = LEVELS[lv], filled = 81;
+    for (var q = 0; q < 81 && filled > target; q++) {
+      var k = order[q], k2 = 80 - k; if (!puz[k]) continue;
+      var save1 = puz[k], save2 = puz[k2];
+      puz[k] = 0; if (k2 !== k) puz[k2] = 0;
+      if (solve(puz, 2).count !== 1) { puz[k] = save1; puz[k2] = save2; } else filled -= (k2 !== k && save2 ? 2 : 1);
+    }
+    for (q = 0; q < 81 && filled > target; q++) {
+      k = order[q]; if (!puz[k]) continue;
+      var sv1 = puz[k]; puz[k] = 0;
+      if (solve(puz, 2).count !== 1) puz[k] = sv1; else filled--;
+    }
+    return { puzzle: puz, solution: full };
+  }
+
+  /* ---------- shell ---------- */
+  s = TV.shell({
+    slug: 'sudoku', title: 'Sudoku', cls: 'su', stats: ['time', 'mistakes'], hints: 3, label: true,
+    statKey: function () { return G && G.daily ? 'daily' : level; },
+    buttons: [
+      { id: 'new', icon: 'new', label: T.newGame, onClick: function () { pickLevel(); } },
+      { id: 'undo', icon: 'undo', label: T.undo, onClick: undo },
+      { id: 'erase', icon: 'erase', label: AR ? 'مسح' : 'Erase', onClick: function () { input(0); } },
+      { id: 'notes', icon: 'pencil', label: AR ? 'ملاحظات' : 'Notes', onClick: function () { setNotes(!notesOn); } },
+      { id: 'hint', icon: 'hint', label: T.hint, onClick: function () { s.useHint(hint); } }
+    ],
+    noConfirm: true,
+    onNew: function (arg) { start(arg); }, onUndo: undo, onResize: fit, onSave: save,
+    onKey: key
+  });
+  s.root.querySelector('[data-k="mistakes"]').previousSibling.textContent = AR ? 'أخطاء' : 'Mistakes';
+  s.syncHint();
+  var wrap = TV.el('div', 'su-wrap'), grid = TV.el('div', 'su-grid'), keys = TV.el('div', 'su-pad');
+  wrap.appendChild(grid); wrap.appendChild(keys); s.board.appendChild(wrap);
+  for (i = 0; i < 81; i++) {
+    var e = TV.el('button', 'su-c', '<b></b><i>' + '<s></s>'.repeat(9) + '</i>'); e.type = 'button'; e.dataset.i = i;
+    if (COL[i] % 3 === 2 && COL[i] < 8) e.classList.add('br'); if (ROW[i] % 3 === 2 && ROW[i] < 8) e.classList.add('bb');
+    grid.appendChild(e); cells.push(e);
+  }
+  for (i = 1; i <= 9; i++) { var p = TV.el('button', 'su-k', '<b>' + i + '</b><span></span>'); p.type = 'button'; p.dataset.v = i; keys.appendChild(p); pad.push(p); }
+  grid.addEventListener('pointerdown', function (ev) { var c = ev.target.closest('.su-c'); if (c) { select(+c.dataset.i); } });
+  keys.addEventListener('click', function (ev) { var k = ev.target.closest('.su-k'); if (k) input(+k.dataset.v); });
+
+  function pickLevel() {
+    s.dismissable = true;
+    var d = s.modal({ title: AR ? 'لعبة جديدة' : 'New game', body: '<div class="gs-choice">' + ['easy', 'medium', 'hard', 'expert', 'daily'].map(function (l) { return '<button type="button" data-l="' + l + '"' + (l === (G && G.daily ? 'daily' : level) ? ' class="on"' : '') + '>' + (l === 'daily' ? '📅 ' : '') + LNAME[l] + '</button>'; }).join('') + '</div>', buttons: [{ label: T.cancel }] });
+    d.querySelectorAll('[data-l]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var l = b.dataset.l; s.close();
+        if (l !== 'daily') { level = l; TV.store.set('su_level', l); }
+        var go = function () { s.newGame(true, l); };
+        if (s._dirty && !won()) { s.modal({ title: T.newGameQ || (AR ? 'بدء لعبة جديدة؟' : 'Start a new game?'), body: '<p>' + (AR ? 'سيضيع تقدمك في هذه اللعبة.' : 'Your progress in this game will be lost.') + '</p>', buttons: [{ label: T.cancel }, { label: T.newGame, primary: true, onClick: go }] }); }
+        else go();
+      });
+    });
+  }
+  function start(l) {
+    l = l || level;
+    var daily = l === 'daily', lv = daily ? ['medium', 'hard', 'medium', 'easy', 'hard', 'medium', 'expert'][TV.dayNum() % 7] : l;
+    var seed = daily ? 9000 + TV.dayNum() : Math.floor(Math.random() * 1e9) + 1;
+    var gen = generate(lv, seed);
+    G = { p: gen.puzzle, sol: gen.solution, v: gen.puzzle.slice(), notes: new Array(81).fill(0), lv: lv, daily: daily, day: daily ? TV.dayNum() : 0, mistakes: 0 };
+    hist = []; selIdx = -1; s.hintsLeft = 3; s.syncHint(); s.timer.reset(); s._dirty = false;
+    s.label(daily ? LNAME.daily + ' · ' + LNAME[lv] : LNAME[lv]); s.set('mistakes', 0);
+    paint(true);
+  }
+  function won() { return G && G.v.every(function (v, k) { return v === G.sol[k]; }); }
+  function setNotes(on) { notesOn = on; s.btn.notes.classList.toggle('on', on); keys.classList.toggle('notes', on); }
+
+  function select(k) { selIdx = k; paint(); }
+  function key(k, ev) {
+    if (k >= '1' && k <= '9') { input(+k); return true; }
+    if (k === 'Backspace' || k === 'Delete' || k === '0') { input(0); return true; }
+    if (k === 'n' || k === 'N' || k === 'p' || k === 'P') { setNotes(!notesOn); return true; }
+    var mv = { ArrowUp: -9, ArrowDown: 9, ArrowLeft: AR ? 1 : -1, ArrowRight: AR ? -1 : 1 }[k];
+    if (mv) { if (ev) ev.preventDefault(); if (selIdx < 0) selIdx = 40; else { var nx = selIdx + mv; if (nx >= 0 && nx < 81 && (Math.abs(mv) === 9 || ROW[nx] === ROW[selIdx])) selIdx = nx; } paint(); return true; }
     return false;
   }
-  function count(b, lim) {
-    // Most-constrained cell first keeps the uniqueness check fast.
-    var best = -1, bestN = 10, cand = null;
-    for (var i = 0; i < 81; i++) if (!b[i]) {
-      var cs = []; for (var v = 1; v <= 9; v++) if (ok(b, i, v)) cs.push(v);
-      if (cs.length < bestN) { bestN = cs.length; best = i; cand = cs; if (!bestN) return 0; }
+  function push() { hist.push(JSON.stringify([G.v, G.notes])); if (hist.length > 400) hist.shift(); }
+  function undo() { if (!hist.length) return; var h = JSON.parse(hist.pop()); G.v = h[0]; G.notes = h[1]; TV.sfx.flip(); paint(); }
+  function input(v) {
+    if (selIdx < 0 || !G || won()) return;
+    var k = selIdx; if (G.p[k]) return;
+    if (v === 0) { if (!G.v[k] && !G.notes[k]) return; push(); G.v[k] = 0; G.notes[k] = 0; TV.sfx.click(); paint(); return; }
+    if (notesOn && !G.v[k]) { push(); G.notes[k] ^= (1 << v); s.dirty(); TV.sfx.click(); paint(); return; }
+    if (G.v[k] === v) return;
+    push(); G.v[k] = v; G.notes[k] = 0; s.dirty();
+    if (v !== G.sol[k]) {
+      G.mistakes++; s.set('mistakes', G.mistakes); TV.sfx.bad(); paint();
+      cells[k].classList.add('nope'); setTimeout(function () { cells[k].classList.remove('nope'); }, 400);
+      return;
     }
-    if (best < 0) return 1;
-    var n = 0;
-    for (var k = 0; k < cand.length && n < lim; k++) { b[best] = cand[k]; n += count(b, lim - n); }
-    b[best] = 0; return n;
+    // clear this number from notes in the row, column and box
+    PEERS[k].forEach(function (q) { G.notes[q] &= ~(1 << v); });
+    TV.sfx.place(); paint(); flashDone(k);
+    if (won()) finish();
   }
-  function generate(holes) {
-    sol = new Array(81).fill(0); fill(sol);
-    puz = sol.slice();
-    var order = shuffle(Array.from({ length: 81 }, function (_, i) { return i; })), removed = 0;
-    for (var k = 0; k < 81 && removed < holes; k++) {
-      var i = order[k], keep = puz[i]; puz[i] = 0;
-      if (count(puz.slice(), 2) !== 1) puz[i] = keep; else removed++;
-    }
-    cur = puz.slice(); given = puz.map(function (v) { return v > 0; });
-    notes = []; for (var n = 0; n < 81; n++) notes.push(0);
+  function flashDone(k) {
+    var groups = [function (q) { return ROW[q] === ROW[k]; }, function (q) { return COL[q] === COL[k]; }, function (q) { return BOX[q] === BOX[k]; }];
+    groups.forEach(function (f) {
+      var idx = []; for (var q = 0; q < 81; q++) if (f(q)) idx.push(q);
+      if (idx.every(function (q) { return G.v[q] === G.sol[q]; })) idx.forEach(function (q, n) { setTimeout(function () { cells[q].classList.add('wave'); setTimeout(function () { cells[q].classList.remove('wave'); }, 500); }, n * 30); });
+    });
   }
-  function remaining(v) { var n = 9; for (var i = 0; i < 81; i++) if (cur[i] === v) n--; return n; }
-  function enter(g, v) {
-    if (sel < 0 || given[sel] || cur[sel] === sol[sel]) return;
-    if (noteMode) { notes[sel] ^= 1 << v; TV.sfx.tap(); return; }
-    var x = GX + (sel % 9) * CS + CS / 2, y = GY + ((sel / 9) | 0) * CS + CS / 2;
-    if (v === sol[sel]) {
-      cur[sel] = v; notes[sel] = 0; solvedCount++;
-      g.addScore(10 + level * 5); TV.sfx.point(solvedCount);
-      g.fx.burst(x, y, ['#c8f542', '#fff'], 8, 120, { gravity: 0, life: 0.4 });
-      // Clear this value from notes in the same row, column and box.
-      var r = (sel / 9) | 0, c = sel % 9;
-      for (var i = 0; i < 81; i++) { var rr = (i / 9) | 0, cc = i % 9; if (rr === r || cc === c || ((rr / 3 | 0) === (r / 3 | 0) && (cc / 3 | 0) === (c / 3 | 0))) notes[i] &= ~(1 << v); }
-      if (cur.every(function (val, k) { return val === sol[k]; })) {
-        var secs = (g.time - t0) | 0, bonus = Math.max(0, 1500 - secs * 2) + (3 - mistakes) * 150;
-        g.addScore(bonus); g.fx.text(W / 2, H / 2 - 40, 'SOLVED! +' + bonus, '#ffe14a', 34); TV.sfx.power(); doneAnim = 1;
-        if (level < LEVELS.length - 1) {
-          level++; setTimeout(function () { if (g.state === 'play') { generate(LEVELS[level].holes); sel = 40; t0 = g.time; } }, 1600);
-        } else setTimeout(function () { g.over('All solved!'); }, 1400);
+  function finish() {
+    TV.store.set('su_save', null); selIdx = -1; paint();
+    if (G.daily) TV.store.set('su_daily_done', G.day);
+    var stars = G.mistakes === 0 ? 3 : G.mistakes <= 2 ? 2 : 1;
+    s.win({ title: G.daily ? (AR ? 'أنهيت تحدي اليوم!' : 'Daily puzzle solved!') : null, extra: '<p class="su-stars">' + '★'.repeat(stars) + '<span>' + '★'.repeat(3 - stars) + '</span></p><p>' + LNAME[G.lv] + ' · ' + G.mistakes + ' ' + (AR ? 'أخطاء' : (G.mistakes === 1 ? 'mistake' : 'mistakes')) + '</p>' });
+  }
+  function hint() {
+    if (!G || won()) return;
+    var k = selIdx >= 0 && G.v[selIdx] !== G.sol[selIdx] ? selIdx : -1;
+    if (k < 0) {
+      // pick the empty cell with the fewest candidates
+      var best = 99;
+      for (var q = 0; q < 81; q++) if (G.v[q] !== G.sol[q]) {
+        var used = 0; PEERS[q].forEach(function (p2) { if (G.v[p2] && G.v[p2] === G.sol[p2]) used |= 1 << G.v[p2]; });
+        var c = 0; for (var v = 1; v <= 9; v++) if (!(used & (1 << v))) c++;
+        if (c < best) { best = c; k = q; }
       }
-    } else {
-      mistakes++; wrongFlash = { i: sel, v: v, t: 1 }; TV.sfx.hit(); g.shake(6);
-      if (mistakes >= 3) setTimeout(function () { g.over('3 mistakes'); }, 400);
     }
+    if (k < 0) return;
+    push(); G.v[k] = G.sol[k]; G.notes[k] = 0; PEERS[k].forEach(function (q2) { G.notes[q2] &= ~(1 << G.sol[k]); });
+    selIdx = k; s.dirty(); TV.sfx.good(); paint(); cells[k].classList.add('hinted'); setTimeout(function () { cells[k].classList.remove('hinted'); }, 900);
+    flashDone(k); if (won()) finish();
   }
-  function padHit(x, y) {
-    if (y >= PAD_Y && y <= PAD_Y + 54) { var i = Math.floor((x - GX) / CS); if (i >= 0 && i < 9) return i + 1; }
-    if (y >= PAD_Y + 64 && y <= PAD_Y + 106) { if (x < W / 2) return 'note'; return 'erase'; }
-    return 0;
-  }
-  TV.createGame({
-    slug: 'sudoku', title: 'Sudoku', width: W, height: H,
-    help: 'Fill every row, column and 3×3 box with 1–9.<br>Tap a cell, then a number. Pencil mode adds notes.<br>3 mistakes ends the run — faster solves score more.',
-    canRevive: function (g) { return mistakes >= 3; },
-    revive: function (g) { mistakes = 2; wrongFlash = null; },
-    reset: function (g) { level = 0; mistakes = 0; solvedCount = 0; wrongFlash = null; doneAnim = 0; noteMode = false; generate(LEVELS[0].holes); sel = 40; t0 = g.time; },
-    onPress: function (g, x, y) {
-      if (y >= GY && y < GY + 9 * CS && x >= GX && x < GX + 9 * CS) { sel = Math.floor((y - GY) / CS) * 9 + Math.floor((x - GX) / CS); TV.sfx.tone(700, 0.04, 'sine', 0.1); return; }
-      var p = padHit(x, y);
-      if (p === 'note') { noteMode = !noteMode; TV.sfx.tap(); }
-      else if (p === 'erase') { if (sel >= 0 && !given[sel]) { notes[sel] = 0; TV.sfx.tap(); } }
-      else if (p) enter(g, p);
-    },
-    onKey: function (g, k) {
-      if (k === 'left') sel = sel % 9 ? sel - 1 : sel + 8;
-      else if (k === 'right') sel = sel % 9 === 8 ? sel - 8 : sel + 1;
-      else if (k === 'up') sel = (sel + 72) % 81;
-      else if (k === 'down') sel = (sel + 9) % 81;
-      else if (k === 'erase') { if (!given[sel]) notes[sel] = 0; }
-      else if (k === 'flag') noteMode = !noteMode;
-      else if (/^k\d$/.test(k)) enter(g, +k.slice(1));
-    },
-    idle: function (g, dt) { if (wrongFlash) { wrongFlash.t -= dt * 1.5; if (wrongFlash.t <= 0) wrongFlash = null; } doneAnim = Math.max(0, doneAnim - dt * 0.7); },
-    draw: function (g, c) {
-      c.fillStyle = '#f4f1ea'; c.fillRect(-20, -20, W + 40, H + 40);
-      c.font = '700 16px Fredoka, system-ui, sans-serif'; c.textBaseline = 'middle';
-      c.textAlign = 'left'; c.fillStyle = '#4a5560'; c.fillText(LEVELS[level].name + '  ·  ' + (g.state === 'play' ? fmt(g.time - t0) : '0:00'), GX, 36);
-      c.textAlign = 'right'; c.fillStyle = mistakes ? '#e03131' : '#4a5560'; c.fillText('Mistakes ' + mistakes + '/3', GX + 9 * CS, 36);
-      var sr = (sel / 9) | 0, sc = sel % 9, sv = cur[sel];
-      for (var i = 0; i < 81; i++) {
-        var r = (i / 9) | 0, cc = i % 9, x = GX + cc * CS, y = GY + r * CS;
-        var hl = r === sr || cc === sc || ((r / 3 | 0) === (sr / 3 | 0) && (cc / 3 | 0) === (sc / 3 | 0));
-        c.fillStyle = i === sel ? '#ffe14a' : (sv && cur[i] === sv) ? '#d6e4ff' : hl ? '#e9eef3' : '#fff';
-        if (doneAnim) c.fillStyle = 'hsl(' + ((i * 7 + g.time * 200) % 360) + ',80%,' + (95 - doneAnim * 20) + '%)';
-        c.fillRect(x, y, CS, CS);
-        if (wrongFlash && wrongFlash.i === i) { c.fillStyle = 'rgba(224,49,49,' + wrongFlash.t * 0.5 + ')'; c.fillRect(x, y, CS, CS); }
-        if (cur[i]) {
-          c.font = (given[i] ? '700 ' : '600 ') + '26px Fredoka, system-ui, sans-serif'; c.textAlign = 'center';
-          c.fillStyle = given[i] ? '#14181c' : '#2850ff'; c.fillText(cur[i], x + CS / 2, y + CS / 2 + 1);
-        } else if (wrongFlash && wrongFlash.i === i) {
-          c.font = '600 26px Fredoka, system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = 'rgba(224,49,49,' + wrongFlash.t + ')'; c.fillText(wrongFlash.v, x + CS / 2, y + CS / 2 + 1);
-        } else if (notes[i]) {
-          c.font = '600 11px Fredoka, system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#6b7785';
-          for (var v = 1; v <= 9; v++) if (notes[i] & (1 << v)) c.fillText(v, x + 8 + ((v - 1) % 3) * 15, y + 9 + (((v - 1) / 3) | 0) * 14);
-        }
-      }
-      c.strokeStyle = '#c5ccd3'; c.lineWidth = 1; c.beginPath();
-      for (var k = 1; k < 9; k++) { if (k % 3) { c.moveTo(GX + k * CS, GY); c.lineTo(GX + k * CS, GY + 9 * CS); c.moveTo(GX, GY + k * CS); c.lineTo(GX + 9 * CS, GY + k * CS); } }
-      c.stroke();
-      c.strokeStyle = '#14181c'; c.lineWidth = 2.5; c.beginPath();
-      for (var m = 0; m <= 3; m++) { c.moveTo(GX + m * 3 * CS, GY); c.lineTo(GX + m * 3 * CS, GY + 9 * CS); c.moveTo(GX, GY + m * 3 * CS); c.lineTo(GX + 9 * CS, GY + m * 3 * CS); }
-      c.stroke();
-      for (var n = 1; n <= 9; n++) {
-        var px = GX + (n - 1) * CS, left = remaining(n);
-        TV.roundRect(c, px + 3, PAD_Y, CS - 6, 54, 10); c.fillStyle = left ? '#fff' : '#e3e7ea'; c.fill(); c.strokeStyle = '#14181c'; c.lineWidth = 2; c.stroke();
-        c.textAlign = 'center'; c.font = '700 26px Fredoka, system-ui, sans-serif'; c.fillStyle = left ? (noteMode ? '#6b7785' : '#2850ff') : '#aab3bb'; c.fillText(n, px + CS / 2, PAD_Y + 24);
-        c.font = '600 11px Fredoka, system-ui, sans-serif'; c.fillStyle = '#8a95a0'; c.fillText(left, px + CS / 2, PAD_Y + 44);
-      }
-      [['✎ Pencil ' + (noteMode ? 'ON' : 'off'), GX, noteMode], ['⌫ Erase notes', W / 2 + 4, false]].forEach(function (b) {
-        TV.roundRect(c, b[0] === undefined ? 0 : b[1], PAD_Y + 64, 9 * CS / 2 - 4, 42, 12); c.fillStyle = b[2] ? '#c8f542' : '#fff'; c.fill(); c.strokeStyle = '#14181c'; c.lineWidth = 2; c.stroke();
-        c.font = '700 16px Fredoka, system-ui, sans-serif'; c.fillStyle = '#14181c'; c.fillText(b[0], b[1] + (9 * CS / 2 - 4) / 2, PAD_Y + 86);
-      });
+  function paint(fresh) {
+    if (!G) return;
+    var sv = selIdx >= 0 ? G.v[selIdx] : 0, counts = new Array(10).fill(0);
+    for (var k = 0; k < 81; k++) {
+      var e = cells[k], v = G.v[k], given = !!G.p[k], wrong = v && v !== G.sol[k];
+      if (v && !wrong) counts[v]++;
+      e.firstChild.textContent = v || '';
+      e.className = 'su-c' + (COL[k] % 3 === 2 && COL[k] < 8 ? ' br' : '') + (ROW[k] % 3 === 2 && ROW[k] < 8 ? ' bb' : '') + (given ? ' given' : v ? ' user' : '') + (wrong ? ' bad' : '') +
+        (k === selIdx ? ' sel' : selIdx >= 0 && (ROW[k] === ROW[selIdx] || COL[k] === COL[selIdx] || BOX[k] === BOX[selIdx]) ? ' peer' : '') + (sv && v === sv && k !== selIdx ? ' same' : '') + (fresh ? ' in' : '');
+      if (fresh) e.style.animationDelay = (ROW[k] + COL[k]) * 18 + 'ms';
+      var ns = e.lastChild.children, nm = v ? 0 : G.notes[k];
+      for (var n = 0; n < 9; n++) { ns[n].textContent = nm & (1 << (n + 1)) ? n + 1 : ''; ns[n].className = sv && sv === n + 1 && (nm & (1 << (n + 1))) ? 'hl' : ''; }
     }
-  });
-  function fmt(s) { s = Math.max(0, s | 0); return ((s / 60) | 0) + ':' + ('0' + s % 60).slice(-2); }
+    pad.forEach(function (p, n) { var left = 9 - counts[n + 1]; p.lastChild.textContent = left > 0 ? left : ''; p.classList.toggle('done', left <= 0); });
+  }
+  function fit() {
+    var W = s.board.clientWidth, H = s.board.clientHeight; if (!W || !H) return;
+    var side = W > H * 1.25; wrap.classList.toggle('side', side);
+    var g = side ? Math.min(H - 24, (W - 48) * 0.66, 640) : Math.min(W - 20, H - 110, 640);
+    wrap.style.setProperty('--g', Math.max(200, g) + 'px');
+  }
+  function save() { if (G && s._dirty && !won()) TV.store.set('su_save', { g: G, t: s.timer.get() }); else TV.store.set('su_save', null); }
+
+  var sv = TV.store.get('su_save', null);
+  if (sv && sv.g && (!sv.g.daily || sv.g.day === TV.dayNum())) {
+    G = sv.g; s.label(G.daily ? LNAME.daily + ' · ' + LNAME[G.lv] : LNAME[G.lv]); s.set('mistakes', G.mistakes); s._dirty = true; s._counted = true; s.timer.reset(); s.timer.add(sv.t); paint(true);
+  } else start(/[?&#]daily/.test(location.search + location.hash) && TV.store.get('su_daily_done', -1) !== TV.dayNum() ? 'daily' : level);
+  fit();
 })();

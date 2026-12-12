@@ -1,81 +1,63 @@
-// Generates the static pages from tools/catalog.js. Output is committed, so GitHub Pages needs no build step.
+// Generates the static site from tools/catalog.js (+ catalog-ar.js). Output is committed; GitHub Pages needs no build step.
 // Usage: node tools/build.js
 const fs = require('fs'), path = require('path');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const ROOT = path.join(__dirname, '..');
-const CFG0 = require('./config.js');
-const SITE = (CFG0.siteUrl || 'https://tappyverse.me').replace(/\/$/, '');
+const CFG = require('./config.js');
+const SITE = (CFG.siteUrl || 'https://tappyverse.me').replace(/\/$/, '');
 const NAME = 'Tappyverse';
 const EMAIL = 'youssefsherbiny199@gmail.com';
 const games = require('./catalog.js');
-const CFG = require('./config.js');
+const AR = require('./catalog-ar.js');
 const CLIENT = (CFG.adsenseClient || '').trim();
+const BUILD = Date.now().toString(36);
+const year = new Date().getFullYear(), updated = new Date().toISOString().slice(0, 10);
+
 const CATS = {
-  Puzzle: { slug: 'puzzle-games', h1: 'Free Puzzle Games', title: 'Free Puzzle Games Online \u2014 No Download', intro: 'Brain teasers you can play right now: Sudoku, block puzzles, minesweeper-style logic, number merging and color reaction challenges. Every puzzle runs in your browser on phone, tablet or PC, with no sign-up and no download.' },
-  Arcade: { slug: 'arcade-games', h1: 'Free Arcade Games', title: 'Free Arcade Games Online \u2014 Play Instantly', intro: 'Classic arcade action rebuilt for the browser: one-tap flyers, brick breakers and snake games. Quick to learn, hard to master, and made for chasing high scores in short sessions.' },
-  Action: { slug: 'action-games', h1: 'Free Action Games', title: 'Free Action Games Online \u2014 Fast Browser Games', intro: 'Fast reflex games that start in a tap: endless runners and space shooters with power-ups, boss waves and near-miss bonuses. They work on mobile and desktop.' },
-  Classic: { slug: 'classic-games', h1: 'Free Classic Games', title: 'Free Classic Games Online \u2014 Solitaire, Four in a Row', intro: 'Timeless card and board games, free in your browser: Klondike Solitaire and Four in a Row against a computer that gets smarter every round. No download, no account, and they work on any device.' },
-  Casual: { slug: 'casual-games', h1: 'Free Casual Games', title: 'Free Casual Games Online \u2014 Relaxing & Quick', intro: 'Easy-going games for a coffee break: tower stacking, memory card matching and more. Simple controls, satisfying feedback, and you can stop anytime.' }
+  Cards: { slug: 'card-games', h1: 'Free Card Games', title: 'Free Card Games Online: Solitaire, Spider, FreeCell', intro: 'The best-loved solo card games, free in your browser: Klondike Solitaire, Spider Solitaire and FreeCell. Smooth drag and drop, unlimited undo, hints and automatic saving on phone, tablet and PC.' },
+  Puzzle: { slug: 'puzzle-games', h1: 'Free Puzzle Games', title: 'Free Puzzle Games Online: Sudoku, Mahjong, Block Puzzle', intro: 'Puzzles that keep your mind sharp: Sudoku in four levels with a daily puzzle, Mahjong Solitaire, Block Puzzle and the Daily Word. No download, no sign-up.' },
+  Board: { slug: 'board-games', h1: 'Free Board Games', title: 'Free Board Games Online: Chess vs Computer', intro: 'Classic board games against the computer, right in your browser. Play chess at five levels, from a friendly beginner to a master that thinks several moves ahead.' }
 };
-const catUrl = c => `/${CATS[c].slug}/`;
+const catUrl = (c, ar) => `${ar ? '/ar' : ''}/${CATS[c].slug}/`;
+const catN = c => games.filter(g => g.cat === c).length;
+const gm = s => games.find(g => g.slug === s);
+const A = g => Object.assign({}, g, AR.games[g.slug]);
+const acat = c => AR.cats[c].name;
+
 const ADS_HEAD = CLIENT ? `<script async data-ad-client="${CLIENT}" data-ad-frequency-hint="${CFG.adFrequency || '45s'}" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CLIENT}" crossorigin="anonymous"></script>
 <script>window.adsbygoogle=window.adsbygoogle||[];var adBreak=adConfig=function(o){adsbygoogle.push(o);};adConfig({preloadAdBreaks:'on',sound:'on'});</script>
-` : `<!-- ADS: set adsenseClient in tools/config.js and rebuild to enable AdSense + H5 Games Ads. -->
-`;
+` : '';
 const GA_HEAD = CFG.ga4 ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${CFG.ga4}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${CFG.ga4}');</script>
 ` : '';
 function adSlot(name, cls) {
   const id = (CFG.adSlots || {})[name];
-  const big = cls === 'ad-300';
-  const ins = CLIENT && id ? `<ins class="adsbygoogle" style="display:block${big ? ';width:300px;height:250px' : ''}" data-ad-client="${CLIENT}" data-ad-slot="${id}"${big ? '' : ' data-ad-format="auto" data-full-width-responsive="true"'}></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>` : '';
-  return `<div class="ad-slot ${cls}" data-ad-slot="${name}">${ins}</div>`;
+  const ins = CLIENT && id ? `<ins class="adsbygoogle" style="display:block" data-ad-client="${CLIENT}" data-ad-slot="${id}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>` : '';
+  return ins ? `<div class="ad-slot ${cls}" data-ad-slot="${name}"><span>Advertisement</span>${ins}</div>` : '';
 }
-const TIP = CFG.tipUrl ? `<a class="tip" href="${esc(CFG.tipUrl)}" target="_blank" rel="noopener">\u2615 ${esc(CFG.tipLabel || 'Support us')}</a>` : '';
-const year = new Date().getFullYear();
-const BUILD = Date.now().toString(36); // cache-buster so a deploy never mixes old and new assets
-// Root-relative links are rewritten to relative ones so the site works on a custom domain, a /repo/ sub-path, or from disk.
+// Root-relative links become relative, so the site works on a domain, a sub-path or from disk.
 const rel = (p, s) => { if (!p.endsWith('.html')) return s; const pre = '../'.repeat(p.split('/').length - 1); return s.replace(/(href|src|action)="\/(?!\/)/g, `$1="${pre}`).replace(/(href|action)=""/g, `$1="${pre || './'}"`); };
 const w = (p, s) => { s = rel(p, s); fs.mkdirSync(path.dirname(path.join(ROOT, p)), { recursive: true }); fs.writeFileSync(path.join(ROOT, p), s); };
 
-const LOGO = `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#ff4d3a" stroke="#14181c" stroke-width="4"/><path d="M26 18.5v27a2.2 2.2 0 0 0 3.4 1.85l20.5-13.5a2.2 2.2 0 0 0 0-3.7L29.4 16.65A2.2 2.2 0 0 0 26 18.5z" fill="#fff"/><rect x="42" y="42" width="14" height="14" rx="4" fill="#c8f542" stroke="#14181c" stroke-width="3"/></svg>`;
+const LOGO = `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f6bff"/><stop offset="1" stop-color="#2a3fe0"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#lg)"/><path d="M26 19v26a2 2 0 0 0 3 1.7l20-13a2 2 0 0 0 0-3.4l-20-13A2 2 0 0 0 26 19z" fill="#fff"/><circle cx="48" cy="48" r="7" fill="#ff7a45"/></svg>`;
 w('favicon.svg', LOGO.replace(' aria-hidden="true"', ''));
-// Cover art is drawn in code (tools/art.js); Fredoka stays embedded for in-game thumb text.
 const art = require('./art.js');
-games.forEach(g => { g.svg = art[g.slug](); w(`assets/img/thumbs/${g.slug}.svg`, g.svg); });
-const ACC = { 'daily-word': '#2fd27a', 'tile-match': '#2b8a6e', 'bubble-pop': '#3d9bff', 'water-sort': '#b06bff', 'solitaire': '#1f8a55', 'four-in-a-row': '#e8590c', 'block-pop': '#7c5cff', 'sudoku': '#3b5bdb', 'mine-hunt': '#5c940d', 'memory-flip': '#ff6fae', 'orbit-blaster': '#c03dd6', 'sky-hopper': '#3a9bff', 'number-merge': '#ff5c39', 'neon-dash': '#2850ff', 'brick-blitz': '#00a89a', 'snake-rush': '#3dbe5a', 'color-rush': '#ffe14a', 'stack-tower': '#ff6b4a' };
-games.forEach(g => { g.acc = ACC[g.slug] || '#ff4d3a'; });
-const font64 = fs.readFileSync(path.join(ROOT, 'assets/fonts/Fredoka-latin.woff2')).toString('base64');
-fs.writeFileSync(path.join(ROOT, 'assets/css/fonts.css'), `/* Fredoka kept for game thumb art; Bricolage Grotesque + Plus Jakarta Sans load via <link> in the page head. */\n@font-face{font-family:'Fredoka';font-style:normal;font-weight:300 700;font-display:swap;src:url(data:font/woff2;base64,${font64}) format('woff2')}\n`);
+games.forEach(g => w(`assets/img/thumbs/${g.slug}.svg`, art[g.slug]()));
 
 const ICON = {
-  home: '<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
-  new: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
-  popular: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/>',
-  recent: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  all: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  Cards: '<rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/><path d="M9 11.5c-1.2-1.4-3 0-2 1.3L9 15l2-2.2c1-1.3-.8-2.7-2-1.3z"/>',
   Puzzle: '<path d="M9 3h3a2 2 0 1 1 4 0h3v5a2 2 0 1 0 0 4v7h-5a2 2 0 1 0-4 0H5v-5a2 2 0 1 0 0-4V3z"/>',
-  Arcade: '<rect x="3" y="14" width="18" height="7" rx="2"/><path d="M12 14V9"/><circle cx="12" cy="6" r="3"/><path d="M16.5 17.5h.01M7 17.5h3"/>',
-  Action: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
-  Classic: '<rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/><path d="M9 11.5c-1.2-1.4-3 0-2 1.3L9 15l2-2.2c1-1.3-.8-2.7-2-1.3z"/>',
-  Casual: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
-  about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
-  contact: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
-  privacy: '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/>',
-  dice: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8.5 8.5h.01M15.5 15.5h.01M12 12h.01M15.5 8.5h.01M8.5 15.5h.01" stroke-width="3.2"/>',
-  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
-  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
-  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
-  wifi: '<path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01"/>',
-  trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'
+  Board: '<path d="M9 20h6M10 17h4l1-6h-6zM12 11V7M10 5h4M12 3v4"/>',
+  daily: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', save: '<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>', shield: '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/>',
+  play: '<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'
 };
-const ic = (k, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${ICON[k]}</svg>`;
-const CATC = { Puzzle: '#8b6cff', Arcade: '#3ddcff', Action: '#ff5a4e', Classic: '#2fd27a', Casual: '#ff5fb4' };
-const catN = c => games.filter(g => g.cat === c).length;
+const ic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 
-// alt: the page's path without the language prefix, for pages that exist in English and Arabic (hreflang links).
+/* ---------- shared page parts ---------- */
 const hreflang = alt => alt ? `<link rel="alternate" hreflang="en" href="${SITE}${alt}">\n<link rel="alternate" hreflang="ar" href="${SITE}/ar${alt}">\n<link rel="alternate" hreflang="x-default" href="${SITE}${alt}">\n` : '';
-function head({ title, desc, url, image, extra = '', kind = '', lang = 'en', alt = '' }) {
+function head({ title, desc, url, image, extra = '', kind = '', lang = 'en', alt = '', game = false, robots = '' }) {
   return `<!doctype html>
 <html lang="${lang}"${lang === 'ar' ? ' dir="rtl"' : ''}>
 <head>
@@ -84,7 +66,7 @@ function head({ title, desc, url, image, extra = '', kind = '', lang = 'en', alt
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
-<meta name="theme-color" content="#0c0b14">
+${robots ? `<meta name="robots" content="${robots}">\n` : ''}<meta name="theme-color" content="#f6f7fb">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="${lang === 'ar' ? 'ar_AR' : 'en_US'}">
 <meta property="og:site_name" content="${NAME}">
@@ -93,280 +75,218 @@ function head({ title, desc, url, image, extra = '', kind = '', lang = 'en', alt
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${image}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${esc(title)}">
-<meta name="twitter:description" content="${esc(desc)}">
-<meta name="twitter:image" content="${image}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/assets/img/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/assets/img/icon-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@500;600;700;800${lang === 'ar' ? '&family=Cairo:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@500;600;700' : ''}&display=swap" rel="stylesheet">
-${hreflang(alt)}
-<link rel="stylesheet" href="/assets/css/fonts.css?v=${BUILD}">
-<link rel="stylesheet" href="/assets/css/site.css?v=${BUILD}">
-${kind === 'embed' ? '<meta name="robots" content="noindex, follow">\n' : ADS_HEAD + GA_HEAD}${extra}</head>
-<body${kind === 'embed' ? ' class="embed"' : ''}>
-${kind === 'embed' ? '' : `<script>if(/[?&]ads=preview/.test(location.search))document.documentElement.classList.add('ads-preview');</script>`}`;
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800${lang === 'ar' ? '&family=IBM+Plex+Sans+Arabic:wght@500;600;700' : ''}&display=swap" rel="stylesheet">
+${hreflang(alt)}<link rel="stylesheet" href="/assets/css/site.css?v=${BUILD}">
+${game ? `<link rel="stylesheet" href="/assets/css/game.css?v=${BUILD}">\n` : ''}${kind === 'embed' ? '' : ADS_HEAD + GA_HEAD}${extra}</head>
+<body${kind ? ` class="${kind}"` : ''}>
+`;
 }
-function header(active, alt = '/') {
-  const link = (href, key, label, extra = '') => `<a href="${href}"${active === key ? ' class="active" aria-current="page"' : ''}>${ic(key)}<span>${label}</span>${extra}</a>`;
-  return `<header class="topbar">
-<button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">${ic('menu')}</button>
-<a class="logo" href="/" aria-label="${NAME} home">${LOGO}<span><b>Tappy</b>verse</span></a>
-<form class="search" action="/" role="search" onsubmit="if(window.tvFilter){event.preventDefault();}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" name="q" id="q" placeholder="Search ${games.length} free games…" aria-label="Search games" autocomplete="off"><kbd>/</kbd></form>
-<span class="streak-chip" id="streak-chip" hidden></span>
-<a class="lang-link" href="/ar${alt}" hreflang="ar" lang="ar">العربية</a>
-<a class="rand" id="rand-btn" href="/#all" data-games="${games.map(g => g.slug).join(',')}" aria-label="Play a random game" title="Surprise me!">${ic('dice')}<span>Random game</span></a>
-</header>
-<div class="shell">
-<nav class="rail nav" id="site-nav" aria-label="Main">
-${link('/', 'home', 'Home')}${link('/#popular', 'popular', 'Popular')}${link('/#new', 'new', 'New games')}${link('/#recent-sec', 'recent', 'Recently played')}${link('/#all', 'all', 'All games', `<em>${games.length}</em>`)}
-<h4>Categories</h4>
-${Object.keys(CATS).map(c => link(catUrl(c), c, c, `<em>${catN(c)}</em>`)).join('')}
-<h4>${NAME}</h4>
-${link('/about.html', 'about', 'About')}${link('/contact.html', 'contact', 'Contact')}${link('/privacy.html', 'privacy', 'Privacy')}${link(`/ar${alt}`, 'globe', 'العربية')}
-<div class="rail-card" id="install-card" hidden><b>Install ${NAME}</b><p>One-tap games from your home screen, even offline.</p><a href="#" id="install-btn">Install app</a></div>
+const L = ar => ar ? {
+  home: '/ar/', cats: 'الأقسام', daily: 'تحديات اليوم', all: 'كل الألعاب', lang: 'English', play: 'العب الآن', menu: 'القائمة', free: 'مجانًا · بدون تحميل',
+  about: 'من نحن', contact: 'اتصل بنا', privacy: 'الخصوصية', foot: 'ألعاب كلاسيكية مصممة بعناية، مجانية في متصفحك. بدون تحميل وبدون تسجيل.', more: 'ألعاب أخرى', top: '↑ للأعلى'
+} : {
+  home: '/', cats: 'Categories', daily: 'Daily challenges', all: 'All games', lang: 'العربية', play: 'Play now', menu: 'Menu', free: 'Free · No download',
+  about: 'About', contact: 'Contact', privacy: 'Privacy', foot: 'Classic games, beautifully made and free in your browser. No downloads, no sign-ups.', more: 'More games', top: '↑ Back to top'
+};
+const cname = (c, ar) => ar ? acat(c) : ({ Cards: 'Card games', Puzzle: 'Puzzles', Board: 'Board games' })[c];
+function header(active, ar, alt = '/') {
+  const t = L(ar);
+  return `<header class="top"><div class="wrap top-in">
+<a class="logo" href="${t.home}" aria-label="${NAME} home">${LOGO}<span>Tappyverse</span></a>
+<nav class="nav" id="nav" aria-label="Main">
+${Object.keys(CATS).map(c => `<a href="${catUrl(c, ar)}"${active === c ? ' aria-current="page"' : ''}>${ic(c)}${cname(c, ar)}</a>`).join('')}
+<a href="${t.home}#daily">${ic('daily')}${ar ? 'اليومي' : 'Daily'}</a>
 </nav>
-<div class="content">`;
+<a class="lang" href="${ar ? alt : '/ar' + alt}" hreflang="${ar ? 'en' : 'ar'}" lang="${ar ? 'en' : 'ar'}">${ic('globe')}<span>${t.lang}</span></a>
+<button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="nav" aria-label="${t.menu}">${ic('menu')}</button>
+</div></header>
+`;
 }
-function footer() {
-  return `<footer class="site-footer"><div class="f-grid">
-<div class="f-brand"><a class="logo" href="/">${LOGO}<span><b>Tappy</b>verse</span></a><p>Free browser games that start instantly. No downloads, no sign-ups, just fun on any device.</p>${TIP}</div>
-<div class="f-col"><h4>Popular</h4>${popular.slice(0, 7).map(g => `<a href="/games/${g.slug}/">${esc(g.title)}</a>`).join('')}</div>
-<div class="f-col"><h4>Categories</h4>${Object.keys(CATS).map(c => `<a href="${catUrl(c)}">${c} games</a>`).join('')}<a href="/#new">New games</a></div>
-<div class="f-col"><h4>${NAME}</h4><a href="/">All games</a><a href="/about.html">About</a><a href="/contact.html">Contact</a><a href="/privacy.html">Privacy Policy</a><a href="/sitemap.xml">Sitemap</a></div>
-</div><div class="f-bottom"><span>&copy; ${year} ${NAME}. Handmade for players everywhere.</span><a href="#top" class="totop" aria-label="Back to top">↑ Back to top</a></div></footer>
-</div></div>
-<div class="scrim" id="scrim"></div>
+function footer(ar) {
+  const t = L(ar), g = ar ? '/ar' : '';
+  return `<footer class="foot"><div class="wrap foot-grid">
+<div><a class="logo" href="${t.home}">${LOGO}<span>Tappyverse</span></a><p>${t.foot}</p></div>
+${Object.keys(CATS).map(c => `<div><h4>${cname(c, ar)}</h4>${games.filter(x => x.cat === c).map(x => `<a href="${g}/games/${x.slug}/">${esc(ar ? A(x).title : x.title)}</a>`).join('')}</div>`).join('')}
+<div><h4>${NAME}</h4><a href="/about.html">${t.about}</a><a href="/contact.html">${t.contact}</a><a href="/privacy.html">${t.privacy}</a><a href="${ar ? '/' : '/ar/'}">${t.lang}</a></div>
+</div><div class="wrap foot-bot"><span>&copy; ${year} ${NAME}</span><a href="#top">${t.top}</a></div></footer>
+<script src="/assets/js/site.js?v=${BUILD}" defer></script>
 </body>
 </html>
 `;
 }
-const PLAY = `<svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>`;
-function card(g, rank) {
-  return `<a class="card" style="--c:${g.acc}" href="/games/${g.slug}/" data-cat="${g.cat}" data-slug="${g.slug}" data-title="${esc(g.title.toLowerCase() + ' ' + g.cat.toLowerCase() + ' ' + g.tagline.toLowerCase())}">
-<div class="thumb">${g.badge ? `<span class="badge ${g.badge}">${g.badge}</span>` : ''}${rank ? `<span class="rank">${rank}</span>` : ''}<img src="/assets/img/thumbs/${g.slug}.svg" alt="${esc(g.title)} game thumbnail" width="400" height="300" loading="lazy"><div class="play-ic"><span>${PLAY}</span></div><span class="pill best" data-best="${g.slug}" hidden></span></div>
-<div class="meta"><h3>${esc(g.title)}</h3><p>${esc(g.tagline)}</p></div></a>`;
+function card(g, ar, big) {
+  const a = ar ? A(g) : g, pre = ar ? '/ar' : '';
+  return `<a class="gcard${big ? ' big' : ''}" href="${pre}/games/${g.slug}/" style="--c:${g.acc}" data-slug="${g.slug}">
+<div class="gthumb"><img src="/assets/img/thumbs/${g.slug}.svg?v=${BUILD}" alt="${esc(a.title)}" width="400" height="300" loading="lazy">${g.badge && !ar ? `<span class="badge">${g.badge}</span>` : ''}<span class="gplay">${ic('play')}</span></div>
+<div class="gmeta"><h3>${esc(a.title)}</h3><p>${esc(a.tagline)}</p><span class="gcat">${cname(g.cat, ar)}</span></div></a>`;
 }
-const gm = s => games.find(g => g.slug === s);
+const order = ['solitaire', 'mahjong', 'sudoku', 'poker-grid', 'spider-solitaire', 'chess', 'number-crunch', 'block-puzzle', 'freecell', 'daily-word'].map(gm).filter(Boolean).concat(games.filter(g => !['solitaire', 'mahjong', 'sudoku', 'poker-grid', 'spider-solitaire', 'chess', 'number-crunch', 'block-puzzle', 'freecell', 'daily-word'].includes(g.slug)));
 
-/* ---------- homepage ---------- */
-const popular = ['daily-word', 'solitaire', 'bubble-pop', 'tile-match', 'block-pop', 'water-sort', 'sudoku', 'number-merge', 'four-in-a-row', 'brick-blitz'].map(gm);
-const fresh = games.filter(g => g.badge === 'New').reverse();
-const cats = ['All', ...Object.keys(CATS)];
-const catCount = c => c === 'All' ? games.length : catN(c);
-const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, url: SITE + '/', description: 'Free online browser games', potentialAction: { '@type': 'SearchAction', target: SITE + '/?q={search_term_string}', 'query-input': 'required name=search_term_string' } };
-const feat = popular[0];
-w('index.html', head({
-  title: `${NAME} — Free Online Games, Play Instantly in Your Browser`,
-  desc: `Play ${games.length} free online games on ${NAME}: a daily word game, Solitaire, Bubble Pop, Sudoku, tile match and water sort puzzles, arcade and action games that run instantly in your browser on phone, tablet or PC. No downloads, no sign-up.`,
-  url: SITE + '/', image: SITE + '/assets/img/og/home.png', alt: '/',
-  extra: `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n<script>window.TV_GAMES=${JSON.stringify(games.map(g => ({ s: g.slug, t: g.title, g: g.tagline, c: g.cat })))}</script>\n`
-}) + header('home') + `
-<main id="top">
-<h1 class="sr-only">${NAME}: free online games you can play instantly</h1>
-<section class="spotlight" aria-label="Featured">
-  <a class="feature" id="gotd" href="/games/${feat.slug}/" style="--c:${feat.acc}">
-    <img class="f-bg" src="/assets/img/thumbs/${feat.slug}.svg" alt="" width="400" height="300"><img class="f-art" src="/assets/img/thumbs/${feat.slug}.svg" alt="" width="400" height="300">
-    <div class="f-copy"><span class="kicker">Game of the day</span><h2 id="gotd-title">${esc(feat.title)}</h2><p id="gotd-tag">${esc(feat.tagline)}</p>
-    <div class="f-actions"><span class="btn">${PLAY} Play now</span><span class="pill" id="gotd-cat">${feat.cat}</span></div><span class="f-streak" id="gotd-streak" hidden></span></div>
-  </a>
-  <div class="trending"><h2>Trending now <span>this week</span></h2>
-  ${popular.slice(1, 5).map((g, i) => `<a class="tr-item" href="/games/${g.slug}/"><b class="n">${i + 1}</b><img src="/assets/img/thumbs/${g.slug}.svg" alt="" width="84" height="63" loading="lazy"><div><strong>${esc(g.title)}</strong><span>${g.cat}</span></div><span class="go">${PLAY}</span></a>`).join('')}
-  </div>
-</section>
-
-<nav class="cat-strip" aria-label="Game categories">${Object.keys(CATS).map(c => `<a class="cat-chip" style="--c:${CATC[c]}" href="${catUrl(c)}">${ic(c)}<div><b>${c}</b><span>${catN(c)} games</span></div></a>`).join('')}</nav>
-
-<section class="sec hidden" id="recent-sec"><div class="sec-head"><h2>Continue playing</h2></div><div class="row" id="recent-row"></div></section>
-
-<section class="sec" id="popular"><div class="sec-head"><h2>Popular right now</h2><a href="#all">See all →</a></div>
-<div class="row big">${popular.map((g, i) => card(g, i + 1)).join('\n')}</div></section>
-
-<section class="sec" id="new"><div class="sec-head"><h2>Fresh drops</h2><a href="#all">All games →</a></div>
-<div class="row">${fresh.map(g => card(g)).join('\n')}</div></section>
-
-${adSlot('home-banner', 'ad-banner')}
-
-${Object.keys(CATS).filter(c => catN(c) >= 2).map(c => `<section class="sec"><div class="sec-head"><h2>${c} games</h2><a href="${catUrl(c)}">See all ${catN(c)} →</a></div>
-<div class="row">${games.filter(g => g.cat === c).map(g => card(g)).join('\n')}</div></section>`).join('\n')}
-
-<section class="sec" id="all"><div class="sec-head all-head"><h2>All games <span class="pill" id="count">${games.length} games</span></h2>
-<div class="chips" role="tablist" aria-label="Filter by category">${cats.map((c, i) => `<button class="chip${i ? '' : ' on'}" data-cat="${c}" role="tab">${c} <em>${catCount(c)}</em></button>`).join('')}</div></div>
-<div class="grid" id="grid">${games.map(g => card(g)).join('\n')}</div>
-<div class="empty hidden" id="empty">No games match your search. Try another word!</div></section>
-
-<section class="about-strip">
-  <div class="perk"><i>${ic('bolt')}</i><b>Starts in a tap</b><p>No downloads, no accounts. Every game loads in seconds on phone, tablet or PC.</p></div>
-  <div class="perk"><i>${ic('trophy')}</i><b>Beat your best</b><p>High scores and daily streaks are saved on your device, so you can come back and top them.</p></div>
-  <div class="perk"><i>${ic('wifi')}</i><b>Works offline</b><p>Install ${NAME} to your home screen and games you've opened keep working without a connection.</p></div>
-</section>
-
-<section class="seo-text"><h2>Free online games you can play right now</h2>
-<p>${NAME} is a growing collection of original HTML5 games: quick <a href="/arcade-games/">arcade games</a> like <a href="/games/bubble-pop/">Bubble Pop</a>, <a href="/games/sky-hopper/">Sky Hopper</a> and <a href="/games/brick-blitz/">Brick Blitz</a>, <a href="/puzzle-games/">puzzle games</a> like <a href="/games/daily-word/">Daily Word</a>, <a href="/games/tile-match/">Tile Match</a>, <a href="/games/water-sort/">Water Sort</a>, <a href="/games/sudoku/">Sudoku</a>, <a href="/games/block-pop/">Block Pop</a>, <a href="/games/mine-hunt/">Mine Hunt</a> and <a href="/games/number-merge/">Number Merge</a>, fast <a href="/action-games/">action games</a> like <a href="/games/neon-dash/">Neon Dash</a> and <a href="/games/orbit-blaster/">Orbit Blaster</a>, plus <a href="/classic-games/">classic games</a> like <a href="/games/solitaire/">Solitaire</a> and <a href="/games/four-in-a-row/">Four in a Row</a>. Every game is built for short, fun sessions: a coffee break, a commute, or a quick high-score battle with friends.</p>
-<h2>Play on any device, even offline</h2>
-<p>All games are free and run instantly on iPhone, Android, tablets, Chromebooks and desktop browsers. Add ${NAME} to your home screen and games you've opened keep working without a connection. Your best scores are saved on your device.</p></section>
-</main>
-<script src="/assets/js/site.js?v=${BUILD}" defer></script>
-` + footer());
-
+/* ---------- homepage (en + ar) ---------- */
+function homePage(ar) {
+  const pre = ar ? '/ar' : '', t = L(ar), T = x => ar ? A(x).title : x.title;
+  const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, url: SITE + pre + '/', inLanguage: ar ? 'ar' : 'en' };
+  const hero = ar ? { k: 'ألعاب كلاسيكية · مجانية', h: 'ألعابك المفضلة،<br>مصنوعة بإتقان.', p: 'سوليتير، ماهجونغ، سودوكو، الشطرنج وغيرها. تعمل فورًا على أي جهاز، وتحفظ تقدّمك تلقائيًا.' }
+    : { k: 'Classic games · Free forever', h: 'The games you love,<br>beautifully made.', p: 'Solitaire, Mahjong, Sudoku, Chess and more. They start instantly on any device and remember where you left off.' };
+  const sol = gm('solitaire'), mj = gm('mahjong');
+  return head({
+    lang: ar ? 'ar' : 'en', alt: '/',
+    title: ar ? `${NAME} — سوليتير، ماهجونغ، سودوكو وشطرنج مجانًا أونلاين` : `${NAME} — Free Solitaire, Mahjong, Sudoku & Chess Online`,
+    desc: ar ? 'العب سوليتير، سوليتير العنكبوت، فري سيل، ماهجونغ، سودوكو، الشطرنج ضد الكمبيوتر وكلمة اليوم مجانًا في المتصفح. بدون تحميل وبدون تسجيل.' : 'Play Solitaire, Spider Solitaire, FreeCell, Mahjong, Sudoku, Chess vs computer, Block Puzzle and a Daily Word game free in your browser. No download, no sign-up, works on phone and PC.',
+    url: SITE + pre + '/', image: SITE + '/assets/img/og/home.png',
+    extra: `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n<script>window.TV_GAMES=${JSON.stringify(games.map(g => ({ s: g.slug, t: T(g), c: g.acc })))}</script>\n`
+  }) + header('home', ar) + `<main id="top">
+<section class="hero"><div class="wrap hero-in">
+<div class="hero-copy"><span class="kicker">${hero.k}</span><h1>${hero.h}</h1><p>${hero.p}</p>
+<div class="hero-cta"><a class="btn primary" href="${pre}/games/solitaire/">${ic('play')} ${ar ? 'العب سوليتير' : 'Play Solitaire'}</a><a class="btn" href="#daily">${ic('daily')} ${ar ? 'تحديات اليوم' : "Today's puzzles"}</a></div>
+<ul class="hero-pts"><li>${ic('bolt')}${ar ? 'تبدأ فورًا' : 'Instant play'}</li><li>${ic('save')}${ar ? 'حفظ تلقائي' : 'Auto-save'}</li><li>${ic('shield')}${ar ? 'بدون حساب' : 'No account'}</li></ul></div>
+<div class="hero-art"><a href="${pre}/games/${mj.slug}/" class="ha ha1"><img src="/assets/img/thumbs/${mj.slug}.svg?v=${BUILD}" alt="" width="400" height="300"></a><a href="${pre}/games/${sol.slug}/" class="ha ha2"><img src="/assets/img/thumbs/${sol.slug}.svg?v=${BUILD}" alt="" width="400" height="300"></a><a href="${pre}/games/chess/" class="ha ha3"><img src="/assets/img/thumbs/chess.svg?v=${BUILD}" alt="" width="400" height="300"></a></div>
+</div></section>
+<div class="wrap">
+<section class="sec" id="recent" hidden><div class="sec-h"><h2>${ar ? 'تابع اللعب' : 'Continue playing'}</h2></div><div class="recent" id="recent-row"></div></section>
+<section class="sec"><div class="sec-h"><h2>${ar ? 'الأكثر لعبًا' : 'Popular games'}</h2></div>
+<div class="grid feat">${order.slice(0, 2).map(g => card(g, ar, true)).join('')}</div>
+<div class="grid">${order.slice(2).map(g => card(g, ar)).join('')}</div></section>
+${adSlot('home-banner', 'ad-wide')}
+<section class="sec" id="daily"><div class="sec-h"><h2>${t.daily}</h2><p>${ar ? 'لغز جديد كل يوم، نفسه لكل اللاعبين.' : 'A new puzzle every day, the same for everyone.'}</p></div>
+<div class="daily">
+<a class="dcard" href="${pre}/games/daily-word/" style="--c:#16a36a"><img src="/assets/img/thumbs/daily-word.svg?v=${BUILD}" alt="" width="400" height="300" loading="lazy"><div><span class="kicker" data-dday>${ar ? 'اليوم' : 'Today'}</span><h3>${esc(T(gm('daily-word')))}</h3><p>${ar ? 'ست محاولات لكلمة واحدة.' : 'Six tries. One word.'}</p><span class="btn sm">${ar ? 'العب' : 'Play'}</span></div></a>
+<a class="dcard" href="${pre}/games/sudoku/#daily" style="--c:#3355ff"><img src="/assets/img/thumbs/sudoku.svg?v=${BUILD}" alt="" width="400" height="300" loading="lazy"><div><span class="kicker">${ar ? 'اليوم' : 'Today'}</span><h3>${ar ? 'سودوكو اليوم' : 'Daily Sudoku'}</h3><p>${ar ? 'لغز جديد كل صباح.' : 'A fresh grid every morning.'}</p><span class="btn sm">${ar ? 'العب' : 'Play'}</span></div></a>
+<a class="dcard" href="${pre}/games/poker-grid/" style="--c:#1d4ed8"><img src="/assets/img/thumbs/poker-grid.svg?v=${BUILD}" alt="" width="400" height="300" loading="lazy"><div><span class="kicker">${ar ? 'اليوم' : 'Today'}</span><h3>${esc(T(gm('poker-grid')))}</h3><p>${ar ? '12 تبديلًا. أعلى نتيجة ممكنة.' : '12 swaps. Make every hand count.'}</p><span class="btn sm">${ar ? 'العب' : 'Play'}</span></div></a>
+<a class="dcard" href="${pre}/games/number-crunch/" style="--c:#ea580c"><img src="/assets/img/thumbs/number-crunch.svg?v=${BUILD}" alt="" width="400" height="300" loading="lazy"><div><span class="kicker">${ar ? 'اليوم' : 'Today'}</span><h3>${esc(T(gm('number-crunch')))}</h3><p>${ar ? 'خمس جولات ضد الساعة.' : 'Five rounds against the clock.'}</p><span class="btn sm">${ar ? 'العب' : 'Play'}</span></div></a>
+</div></section>
+<section class="sec"><div class="sec-h"><h2>${t.cats}</h2></div><div class="cats">${Object.keys(CATS).map(c => `<a class="cat" href="${catUrl(c, ar)}"><span class="cat-ic">${ic(c)}</span><b>${cname(c, ar)}</b><span>${games.filter(g => g.cat === c).map(T).join(' · ')}</span></a>`).join('')}</div></section>
+<section class="seo">${ar ? `<h2>ألعاب كلاسيكية مجانية أونلاين</h2><p>${NAME} يجمع أشهر الألعاب الكلاسيكية في نسخ حديثة ونظيفة: <a href="/ar/games/solitaire/">سوليتير</a>، <a href="/ar/games/spider-solitaire/">سوليتير العنكبوت</a>، <a href="/ar/games/freecell/">فري سيل</a>، <a href="/ar/games/mahjong/">ماهجونغ</a>، <a href="/ar/games/sudoku/">سودوكو</a>، <a href="/ar/games/block-puzzle/">لعبة البلوكات</a>، <a href="/ar/games/daily-word/">كلمة اليوم</a> و<a href="/ar/games/chess/">الشطرنج</a>. كلها مجانية وتعمل على الموبايل والكمبيوتر.</p>`
+  : `<h2>Free classic games, made properly</h2><p>${NAME} brings the world's favorite casual games together in clean, modern versions: <a href="/games/solitaire/">Klondike Solitaire</a>, <a href="/games/spider-solitaire/">Spider Solitaire</a> and <a href="/games/freecell/">FreeCell</a> for card players, <a href="/games/mahjong/">Mahjong Solitaire</a>, <a href="/games/sudoku/">Sudoku</a> and <a href="/games/block-puzzle/">Block Puzzle</a> for puzzle fans, a <a href="/games/daily-word/">Daily Word</a> game, and <a href="/games/chess/">Chess against the computer</a>. Every game has undo, hints, statistics and automatic saving.</p><h2>Play anywhere, no download</h2><p>All games run in the browser on iPhone, Android, tablets, Chromebooks and computers, and work offline once opened. There are no accounts and nothing to install. Your progress and statistics stay on your device.</p>`}</section>
+</div></main>
+` + footer(ar);
+}
+w('index.html', homePage(false));
+w('ar/index.html', homePage(true));
 
 /* ---------- game pages ---------- */
-function faqs(g) {
-  const how = g.controls.map(c => c.replace(' \u2014 ', ' to ')).join('; ');
-  return [
-    [`Is ${g.title} free to play?`, `Yes. ${g.title} is completely free on ${NAME}. It runs in your web browser with no download, no account and no in-app purchases.`],
-    [`How do you play ${g.title}?`, `${how}. ${g.tips[0]}`],
-    [`Can I play ${g.title} on my phone or tablet?`, `Yes. ${g.title} works in the browser on iPhone, iPad, Android phones and tablets, Chromebooks and desktop computers. Use the fullscreen button for the best view on small screens.`],
-    [`Does ${g.title} save my high score?`, `Yes. Your best score is saved automatically on your device, so you can come back any time and try to beat it. Nothing is uploaded and no sign-up is needed.`],
-    [`Can I play ${g.title} offline?`, `Once you've opened ${g.title}, ${NAME} keeps a copy on your device so it can keep working without an internet connection. You can also add ${NAME} to your home screen like an app.`]
-  ];
+function faqs(g, ar) {
+  if (ar) return [[`هل ${g.title} مجانية؟`, `نعم. ${g.title} مجانية بالكامل على ${NAME} وتعمل من المتصفح بدون تحميل أو حساب.`], [`هل أقدر ألعب ${g.title} على الموبايل؟`, 'نعم. تعمل على آيفون وأندرويد والتابلت والكمبيوتر.'], ['هل تُحفظ لعبتي؟', 'نعم. تُحفظ اللعبة والإحصاءات تلقائيًا على جهازك، فتكمل من حيث توقفت.']];
+  return g.faq.concat([[`Is ${g.title} free?`, `Yes. ${g.title} is completely free on ${NAME}. It runs in your browser with no download, no account and no in-app purchases.`], [`Can I play ${g.title} on my phone?`, `Yes. ${g.title} works on iPhone, iPad, Android, Chromebooks and computers. Tap the fullscreen button for the biggest board.`], ['Is my game saved?', 'Yes. Your current game and your statistics are saved automatically on your device, so you can close the page and carry on later.']]);
 }
-
-games.forEach((g) => {
-  const related = games.filter(x => x.slug !== g.slug).sort((a, b) => (b.cat === g.cat) - (a.cat === g.cat)).slice(0, 4);
-  const more = games.filter(x => x.slug !== g.slug);
-  const landscape = g.w > g.h;
-  const faq = faqs(g);
-  const iw = landscape ? Math.min(g.w, 800) : Math.round(g.w * Math.min(1, 640 / g.h)), ih = Math.round(iw * g.h / g.w) + 56;
-  const embedCode = `<iframe src="${SITE}/games/${g.slug}/embed.html" width="${iw}" height="${ih}" style="border:0;max-width:100%" allow="fullscreen; autoplay" loading="lazy" title="${g.title}"></iframe>\n<p><a href="${SITE}/games/${g.slug}/">Play ${g.title}</a> free on <a href="${SITE}/">${NAME}</a></p>`;
-  const crumbLd = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: `${g.cat} games`, item: SITE + catUrl(g.cat) }, { '@type': 'ListItem', position: 3, name: g.title, item: `${SITE}/games/${g.slug}/` }] };
-  const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(q => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) };
-  const gld = { '@context': 'https://schema.org', '@type': 'VideoGame', name: g.title, description: g.desc, url: `${SITE}/games/${g.slug}/`, genre: g.cat, gamePlatform: 'Web browser', applicationCategory: 'Game', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@type': 'Organization', name: NAME } };
-  w(`games/${g.slug}/index.html`, head({
-    title: `${g.title} \u2014 Play Free Online | ${NAME}`,
-    desc: `Play ${g.title} free online. ${g.tagline} Works on mobile and desktop, no download needed.`,
-    url: `${SITE}/games/${g.slug}/`, image: `${SITE}/assets/img/og/${g.slug}.png`, alt: `/games/${g.slug}/`,
-    extra: `<script type="application/ld+json">${JSON.stringify(gld)}</script>\n<script type="application/ld+json">${JSON.stringify(crumbLd)}</script>\n<script type="application/ld+json">${JSON.stringify(faqLd)}</script>\n`
-  }) + header(g.cat, `/games/${g.slug}/`) + `
-<main id="top" style="--c:${g.acc}">
-<div class="crumbs"><a href="/">Home</a> \u203A <a href="${catUrl(g.cat)}">${g.cat} games</a> \u203A ${esc(g.title)}</div>
-<div class="game-layout">
-  <div>
-    <section id="stage">
-      <img class="ambient" src="/assets/img/thumbs/${g.slug}.svg" alt="" width="400" height="300">
-      <div class="stage-bar"><img class="sb-ic" src="/assets/img/thumbs/${g.slug}.svg" alt="" width="40" height="40"><div class="sb-t"><h1>${esc(g.title)}</h1><span>${g.cat}</span></div>
-        <div class="hud"><div><span>Score</span><b id="hud-score">0</b></div><div><span>Best</span><b id="hud-best">0</b></div></div>
-        <button class="ibtn" id="btn-mute" aria-label="Mute" type="button"></button><button class="ibtn" id="btn-fs" aria-label="Fullscreen" type="button"></button>
-      </div>
-      <div id="game-wrap"${landscape ? ' class="landscape"' : ''}><canvas id="game" width="${g.w}" height="${g.h}" aria-label="${esc(g.title)} game"></canvas><div id="overlay"></div></div>
-    </section>
-    <div class="controls" aria-label="Controls"><span class="c-h">Controls</span>${g.controls.map(c => { const p = c.split(' \u2014 '); return `<span class="ctl"><span class="k">${esc(p[0])}</span>${p[1] ? `<span class="a">${esc(p[1])}</span>` : ''}</span>`; }).join('')}</div>
-    ${adSlot('game-below', 'ad-banner')}
-    <section class="info">
-      <h2>About ${esc(g.title)}</h2>
-      <p>${esc(g.desc)}</p>
-      <div class="info-cols">
-        <div><h2>How to play</h2><ul>${g.controls.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>
-        <div><h2>Pro tips</h2><ol class="tips">${g.tips.map(c => `<li>${esc(c)}</li>`).join('')}</ol></div>
-      </div>
-    </section>
-    <section class="info faq"><h2>${esc(g.title)} FAQ</h2>${faq.map(q => `<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('')}</section>
-    <details class="info embed-box"><summary>Add ${esc(g.title)} to your website (free)</summary><p>Run a blog, school page or fan site? Paste this code to embed ${esc(g.title)}. It's free, responsive and works on mobile.</p><textarea readonly rows="4" onclick="this.select()" aria-label="Embed code">${esc(embedCode)}</textarea><button type="button" class="btn btn-sm" onclick="var t=this.previousElementSibling;t.select();navigator.clipboard&&navigator.clipboard.writeText(t.value);this.textContent='Copied!'">Copy code</button></details>
-  </div>
-  <aside>
-    ${adSlot('game-sidebar', 'ad-300')}
-    <div class="side-box"><h2>More games like this</h2><div class="mini-list">${related.map(r => `
-      <a class="mini" style="--c:${r.acc}" href="/games/${r.slug}/"><img src="/assets/img/thumbs/${r.slug}.svg" alt="${esc(r.title)}" width="86" height="64" loading="lazy"><div><b>${esc(r.title)}</b><span>${r.cat}</span></div><i>\u25B6</i></a>`).join('')}
-    </div></div>
-  </aside>
+function scripts(g) { return `<script src="/assets/js/play.js?v=${BUILD}"></script>\n${(g.libs || []).map(l => `<script src="/assets/js/${l}.js?v=${BUILD}"></script>\n`).join('')}<script src="/games/${g.slug}/game.js?v=${BUILD}"></script>\n`; }
+function gamePage(g0, ar) {
+  const g = ar ? A(g0) : g0, pre = ar ? '/ar' : '', url = `${SITE}${pre}/games/${g.slug}/`;
+  const related = order.filter(x => x.slug !== g.slug).sort((a, b) => (b.cat === g.cat) - (a.cat === g.cat)).slice(0, 4);
+  const faq = faqs(g, ar);
+  const lds = [
+    { '@context': 'https://schema.org', '@type': 'VideoGame', name: g.title, description: g.desc, url, genre: g0.cat, gamePlatform: 'Web browser', applicationCategory: 'Game', operatingSystem: 'Any', inLanguage: ar ? 'ar' : 'en', image: `${SITE}/assets/img/og/${g.slug}.png`, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@type': 'Organization', name: NAME } },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: ar ? 'الرئيسية' : 'Home', item: SITE + pre + '/' }, { '@type': 'ListItem', position: 2, name: cname(g0.cat, ar), item: SITE + catUrl(g0.cat, ar) }, { '@type': 'ListItem', position: 3, name: g.title, item: url }] },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(q => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) }
+  ];
+  const title = ar ? `${g.title} — العب مجانًا أونلاين | ${NAME}` : `${g0.long || g.title} — Play Free Online, No Download | ${NAME}`;
+  const desc = ar ? `العب ${g.title} مجانًا. ${g.tagline} تعمل على الموبايل والكمبيوتر بدون تحميل.` : `Play ${g0.long || g.title} free online. ${g.tagline} Undo, hints and auto-save. Works on mobile and desktop.`;
+  return head({ lang: ar ? 'ar' : 'en', alt: `/games/${g.slug}/`, title, desc, url, image: `${SITE}/assets/img/og/${g.slug}.png`, game: true, kind: 'gpage',
+    extra: lds.map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>\n`).join('') }) + header(g0.cat, ar, `/games/${g.slug}/`) + `<main id="top">
+<section id="play" class="play" style="--c:${g.acc}"><div id="game-root"></div></section>
+<div class="wrap">
+<div class="g-head"><nav class="crumbs"><a href="${pre}/">${ar ? 'الرئيسية' : 'Home'}</a><span>›</span><a href="${catUrl(g0.cat, ar)}">${cname(g0.cat, ar)}</a></nav>
+<h1>${esc(g.title)}</h1><p class="lede">${esc(g.tagline)}</p></div>
+${adSlot('game-below', 'ad-wide')}
+<div class="g-body">
+<article class="g-text">
+<h2>${ar ? 'عن اللعبة' : `About ${esc(g0.long || g.title)}`}</h2><p>${esc(g.desc)}</p>
+<h2>${ar ? 'طريقة اللعب' : `How to play ${esc(g.title)}`}</h2><ol class="steps">${g.how.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+<h2>${ar ? 'نصائح' : 'Tips to win more'}</h2><ul class="tips">${g.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+<h2>${ar ? 'أسئلة شائعة' : 'Frequently asked questions'}</h2><div class="faq">${faq.map(q => `<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('')}</div>
+</article>
+<aside class="g-side"><h2>${ar ? 'ألعاب مشابهة' : 'You may also like'}</h2>${related.map(r => { const a = ar ? A(r) : r; return `<a class="mini" href="${pre}/games/${r.slug}/"><img src="/assets/img/thumbs/${r.slug}.svg?v=${BUILD}" alt="" width="96" height="72" loading="lazy"><div><b>${esc(a.title)}</b><span>${esc(a.tagline)}</span></div></a>`; }).join('')}${adSlot('game-sidebar', 'ad-side')}</aside>
 </div>
-<section class="sec"><div class="sec-head"><h2>Play next</h2><a href="/">All games \u2192</a></div>
-<div class="row">${more.map(x => card(x)).join('\n')}</div></section>
-</main>
-<script>window.TV_NEXT=${JSON.stringify(related.map(r => ({ s: r.slug, t: r.title })))}</script>
-<script src="/assets/js/engine.js?v=${BUILD}"></script>
-<script src="/games/${g.slug}/game.js?v=${BUILD}"></script>
-<script src="/assets/js/site.js?v=${BUILD}" defer></script>
-` + footer());
-
-  // Embeddable player for other sites: no ads (AdSense only serves on your own domain), every link points home for backlinks.
-  w(`games/${g.slug}/embed.html`, head({
-    title: `${g.title} \u2014 ${NAME}`, desc: `Play ${g.title} free. ${g.tagline}`,
-    url: `${SITE}/games/${g.slug}/`, image: `${SITE}/assets/img/og/${g.slug}.png`, kind: 'embed'
-  }) + `
-<section id="stage" style="--c:${g.acc}">
-  <div class="stage-bar"><a class="sb-home" href="${SITE}/games/${g.slug}/" target="_blank" rel="noopener" aria-label="Open ${esc(g.title)} on ${NAME}">${LOGO}</a><div class="sb-t"><h1>${esc(g.title)}</h1><a href="${SITE}/" target="_blank" rel="noopener">More free games at ${SITE.replace(/^https?:\/\//, "")} \u2197</a></div>
-    <div class="hud"><div><span>Score</span><b id="hud-score">0</b></div><div><span>Best</span><b id="hud-best">0</b></div></div>
-    <button class="ibtn" id="btn-mute" aria-label="Mute" type="button"></button><button class="ibtn" id="btn-fs" aria-label="Fullscreen" type="button"></button>
-  </div>
-  <div id="game-wrap"${landscape ? ' class="landscape"' : ''}><canvas id="game" width="${g.w}" height="${g.h}" aria-label="${esc(g.title)} game"></canvas><div id="overlay"></div></div>
-</section>
-<script>window.TV_NEXT=${JSON.stringify(related.map(r => ({ s: r.slug, t: r.title })))}</script>
-<script src="/assets/js/engine.js?v=${BUILD}"></script>
-<script src="/games/${g.slug}/game.js?v=${BUILD}"></script>
-</body>
-</html>
-`);
+<section class="sec"><div class="sec-h"><h2>${L(ar).more}</h2></div><div class="grid">${order.filter(x => x.slug !== g.slug).map(x => card(x, ar)).join('')}</div></section>
+</div></main>
+${scripts(g0)}` + footer(ar);
+}
+games.forEach(g => {
+  w(`games/${g.slug}/index.html`, gamePage(g, false));
+  w(`ar/games/${g.slug}/index.html`, gamePage(g, true));
+  // Embeddable player for other sites (no ads: they only pay on our own pages). Links point back here.
+  w(`games/${g.slug}/embed.html`, head({ title: `${g.title} — ${NAME}`, desc: `Play ${g.title} free. ${g.tagline}`, url: `${SITE}/games/${g.slug}/`, image: `${SITE}/assets/img/og/${g.slug}.png`, kind: 'embed', game: true, robots: 'noindex, follow' }) +
+    `<a class="embed-link" href="${SITE}/games/${g.slug}/" target="_blank" rel="noopener">${LOGO}<span>${esc(g.title)} · ${SITE.replace(/^https?:\/\//, '')}</span></a>\n<section id="play" class="play embed-play"><div id="game-root"></div></section>\n${scripts(g)}</body>\n</html>\n`);
 });
 
 /* ---------- category pages ---------- */
-Object.keys(CATS).forEach(c => {
-  const C = CATS[c], gs = games.filter(g => g.cat === c), others = games.filter(g => g.cat !== c);
-  const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: C.h1, url: SITE + catUrl(c), description: C.intro, mainEntity: { '@type': 'ItemList', itemListElement: gs.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/games/${g.slug}/`, name: g.title })) } };
-  w(`${C.slug}/index.html`, head({
-    title: `${C.title} | ${NAME}`, desc: `${C.intro.split('. ')[0]}. ${gs.length} free ${c.toLowerCase()} games, no download.`,
-    url: SITE + catUrl(c), image: `${SITE}/assets/img/og/home.png`, alt: catUrl(c),
-    extra: `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n`
-  }) + header(c, catUrl(c)) + `
-<main id="top">
-<div class="crumbs"><a href="/">Home</a> \u203A ${c} games</div>
-<section class="cat-hero" style="--c:${CATC[c]}"><div class="ct-art">${gs.slice(0, 3).map(g => `<img src="/assets/img/thumbs/${g.slug}.svg" alt="" width="400" height="300">`).join('')}</div><span class="kicker">${gs.length} free games</span><h1>${C.h1}</h1><p>${C.intro}</p>
-<div class="chips">${Object.keys(CATS).map(k => `<a class="chip${k === c ? ' on' : ''}" href="${catUrl(k)}">${k} <em>${games.filter(g => g.cat === k).length}</em></a>`).join('')}</div></section>
-<div class="grid">${gs.map(g => card(g)).join('\n')}</div>
-${adSlot('category-banner', 'ad-banner')}
-<section class="seo-text"><h2>About our ${c.toLowerCase()} games</h2>${gs.map(g => `<p><a href="/games/${g.slug}/">${esc(g.title)}</a>: ${esc(g.desc)}</p>`).join('')}</section>
-<section class="sec"><div class="sec-head"><h2>More games to try</h2><a href="/">All games \u2192</a></div>
-<div class="row">${others.map(g => card(g)).join('\n')}</div></section>
-</main>
-<script src="/assets/js/site.js?v=${BUILD}" defer></script>
-` + footer());
+function catPage(c, ar) {
+  const C = ar ? Object.assign({}, CATS[c], AR.cats[c]) : CATS[c], gs = order.filter(g => g.cat === c), others = order.filter(g => g.cat !== c), pre = ar ? '/ar' : '';
+  const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: C.h1, url: SITE + catUrl(c, ar), description: C.intro, mainEntity: { '@type': 'ItemList', itemListElement: gs.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}${pre}/games/${g.slug}/`, name: ar ? A(g).title : g.title })) } };
+  return head({ lang: ar ? 'ar' : 'en', alt: catUrl(c), title: ar ? `${C.h1} أونلاين | ${NAME}` : `${C.title} | ${NAME}`, desc: C.intro, url: SITE + catUrl(c, ar), image: `${SITE}/assets/img/og/home.png`, extra: `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n` }) +
+    header(c, ar, catUrl(c)) + `<main id="top"><div class="wrap">
+<section class="cat-hero"><span class="cat-ic">${ic(c)}</span><h1>${C.h1}</h1><p>${C.intro}</p></section>
+<div class="grid">${gs.map(g => card(g, ar)).join('')}</div>
+${adSlot('category-banner', 'ad-wide')}
+<section class="seo">${gs.map(g => { const a = ar ? A(g) : g; return `<h2><a href="${pre}/games/${g.slug}/">${esc(a.title)}</a></h2><p>${esc(a.desc)}</p>`; }).join('')}</section>
+<section class="sec"><div class="sec-h"><h2>${L(ar).more}</h2></div><div class="grid">${others.map(g => card(g, ar)).join('')}</div></section>
+</div></main>
+` + footer(ar);
+}
+Object.keys(CATS).forEach(c => { w(`${CATS[c].slug}/index.html`, catPage(c, false)); w(`ar/${CATS[c].slug}/index.html`, catPage(c, true)); });
+
+/* ---------- old addresses: send visitors (and search engines) to the closest new page ---------- */
+const MOVED = {
+  'games/block-pop': 'games/block-puzzle', 'games/number-merge': 'games/block-puzzle', 'games/tile-match': 'games/mahjong', 'games/memory-flip': 'games/mahjong',
+  'games/four-in-a-row': 'games/chess', 'games/mine-hunt': 'games/sudoku', 'games/water-sort': 'games/block-puzzle', 'games/bubble-pop': '', 'games/sky-hopper': '',
+  'games/brick-blitz': '', 'games/snake-rush': '', 'games/color-rush': '', 'games/stack-tower': '', 'games/neon-dash': '', 'games/orbit-blaster': '',
+  'arcade-games': '', 'action-games': '', 'casual-games': '', 'classic-games': 'card-games'
+};
+function stub(from, to) {
+  const target = `${SITE}/${to ? to + '/' : ''}`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved | ${NAME}</title><link rel="canonical" href="${target}"><meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0; url=/${to ? to + '/' : ''}"><script>location.replace('/${to ? to + '/' : ''}'+location.search)</script></head><body><p>This page has moved. <a href="/${to ? to + '/' : ''}">Continue to ${NAME}</a>.</p></body></html>\n`;
+}
+Object.keys(MOVED).forEach(from => {
+  for (const ar of [false, true]) {
+    const dir = path.join(ROOT, (ar ? 'ar/' : '') + from);
+    if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true, force: true });
+    w(`${ar ? 'ar/' : ''}${from}/index.html`, stub(from, (ar ? 'ar' + (MOVED[from] ? '/' : '') : '') + MOVED[from]));
+  }
 });
 
 /* ---------- static pages ---------- */
-function page(file, title, desc, body, active) {
-  w(file, head({ title: `${title} | ${NAME}`, desc, url: `${SITE}/${file}`, image: SITE + '/assets/img/og/home.png' }) + header(active || '') + `\n<main id="top"><article class="page">${body}</article></main>\n<script src="/assets/js/site.js?v=${BUILD}" defer></script>\n` + footer());
+function page(file, title, desc, body) {
+  w(file, head({ title: `${title} | ${NAME}`, desc, url: `${SITE}/${file}`, image: SITE + '/assets/img/og/home.png' }) + header('', false) + `<main id="top"><div class="wrap"><article class="page">${body}</article></div></main>\n` + footer(false));
 }
-const updated = new Date().toISOString().slice(0, 10);
-page('about.html', 'About', `About ${NAME}: free, original browser games made for quick fun on any device.`, `
+page('about.html', 'About', `About ${NAME}: free, carefully made classic games for any device.`, `
 <h1>About ${NAME}</h1>
-<p>${NAME} is an independent pocket arcade: tiny original games that start in a tap, on any device, for free. No downloads, no accounts, no waiting.</p>
-<p>Every game is built in-house with HTML5 canvas and WebAudio. We care about tight controls, readable feedback and sessions you can finish on a coffee break.</p>
-<h2>How scores work</h2>
-<p>Your high scores, mute preference and recently played list stay on <em>your</em> device in the browser. Nothing is uploaded to us. Clear site data anytime to reset.</p>
-<h2>What you'll find here</h2>
-<ul>${games.map(g => `<li><a href="/games/${g.slug}/">${esc(g.title)}</a> — ${esc(g.tagline)}</li>`).join('')}</ul>
-<p>New games land regularly. Ideas or bugs? Use the <a href="/contact.html">contact page</a>.</p>
+<p>${NAME} makes the games people actually play every day (Solitaire, Mahjong, Sudoku, Chess and more) and builds them properly: fast to load, comfortable on a phone, and free.</p>
+<p>Every game is made in-house. We care about clean design, smooth controls, fair deals and small touches like unlimited undo, hints, statistics and automatic saving.</p>
+<h2>Your data stays with you</h2>
+<p>Your games in progress, statistics and settings are stored on your device in the browser. We don't ask for accounts and nothing is uploaded to us.</p>
+<h2>Our games</h2>
+<ul>${order.map(g => `<li><a href="/games/${g.slug}/">${esc(g.title)}</a>: ${esc(g.tagline)}</li>`).join('')}</ul>
 <h2>How ${NAME} stays free</h2>
-<p>Advertising may appear to cover hosting and development. Ads keep every game free for everyone. Details live in our <a href="/privacy.html">Privacy Policy</a>.</p>${CFG.tipUrl ? `<p>Enjoying the games? You can also <a href="${esc(CFG.tipUrl)}" target="_blank" rel="noopener">support ${NAME} directly</a>. Every tip helps fund new games.</p>` : ''}
+<p>Advertising covers hosting and development and keeps every game free for everyone. See our <a href="/privacy.html">Privacy Policy</a> for details.</p>
 <h2>Put our games on your site</h2>
-<p>Every game page has a free embed code. Teachers, bloggers and fan sites are welcome to add our games to their pages.</p>
-`, 'about');
+<p>Teachers, bloggers and community sites are welcome to embed our games. Use <code>${SITE}/games/&lt;game&gt;/embed.html</code> in an iframe.</p>`);
 page('contact.html', 'Contact', `Contact the ${NAME} team with feedback, bug reports, partnership or advertising questions.`, `
 <h1>Contact us</h1>
-<p>We read every message — bugs, game ideas, partnerships, advertising or privacy questions.</p>
-<p><a class="btn" href="mailto:${EMAIL}" style="text-decoration:none">${EMAIL}</a></p>
+<p>We read every message: bugs, game ideas, partnerships, advertising or privacy questions.</p>
+<p><a class="btn primary" href="mailto:${EMAIL}">${EMAIL}</a></p>
 <h2>What helps us reply faster</h2>
-<ul><li>Game name and what went wrong</li><li>Device and browser (Android Chrome, iPhone Safari, desktop Edge\u2026)</li><li>A screenshot if you can grab one</li></ul>
-<p>Typical reply time: within 2 business days.</p>
-`, 'contact');
+<ul><li>The game name and what went wrong</li><li>Your device and browser (Android Chrome, iPhone Safari, desktop Edge…)</li><li>A screenshot if you can</li></ul>
+<p>We usually reply within 2 business days.</p>`);
 page('privacy.html', 'Privacy Policy', `Privacy Policy for ${NAME}: what data is collected, cookies, advertising and your choices.`, `
 <h1>Privacy Policy</h1>
 <p><em>Last updated: ${updated}</em></p>
 <p>This Privacy Policy explains how ${NAME} ("we", "us") at ${SITE.replace('https://', '')} handles information when you visit our website and play our games.</p>
 <h2>Information we collect</h2>
-<p>We do not require accounts and we do not ask for your name, email or other personal details to play. Game data such as high scores, sound settings and recently played games is stored only on your own device using your browser's local storage. It is never sent to us, and you can clear it at any time by clearing your browser data.</p>
+<p>We do not require accounts and we do not ask for your name, email or other personal details to play. Game data such as games in progress, statistics and sound settings is stored only on your own device using your browser's local storage. It is never sent to us, and you can clear it at any time by clearing your browser data.</p>
 <p>If you email us, we receive your email address and message and use them only to reply.</p>
 <h2>Cookies and advertising</h2>
-<p>We may use third-party advertising partners, including Google, to show ads. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to this and/or other sites on the Internet.</p>
+<p>We use third-party advertising partners, including Google, to show ads. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to this and/or other sites on the Internet.</p>
 <p>You may opt out of personalized advertising by visiting <a href="https://www.google.com/settings/ads" rel="nofollow noopener" target="_blank">Google Ads Settings</a>, or opt out of some third-party vendors' use of cookies for personalized advertising at <a href="https://www.aboutads.info/choices/" rel="nofollow noopener" target="_blank">www.aboutads.info</a>. To learn more, see <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener" target="_blank">how Google uses information from sites that use its services</a>.</p>
 <p>Visitors in the European Economic Area, the UK and Switzerland will be asked for consent before personalized ads or non-essential cookies are used, through a certified consent management platform.</p>
 <h2>Hosting</h2>
 <p>Our site is hosted on GitHub Pages, which may log technical data such as IP addresses for security and reliability.</p>
 <h2>Analytics</h2>
-${CFG.ga4 ? `<p>We use Google Analytics to understand how many people visit and which games they play (for example, page views and when a game starts or ends). Google Analytics uses cookies and collects data such as your approximate location, device and browser. We do not send names, emails or other directly identifying information. Learn more in <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener" target="_blank">how Google uses data</a>, or opt out with the <a href="https://tools.google.com/dlpage/gaoptout" rel="nofollow noopener" target="_blank">Google Analytics opt-out add-on</a>.</p>` : `<p>We do not currently run a separate analytics product on ${NAME}.</p>`}
+${CFG.ga4 ? `<p>We use Google Analytics to understand how many people visit and which games they play. Google Analytics uses cookies and collects data such as your approximate location, device and browser. You can opt out with the <a href="https://tools.google.com/dlpage/gaoptout" rel="nofollow noopener" target="_blank">Google Analytics opt-out add-on</a>.</p>` : `<p>We do not currently run a separate analytics product on ${NAME}.</p>`}
 <h2>Offline storage</h2>
 <p>To load faster and work offline, ${NAME} stores copies of its own pages and game files in your browser (a "service worker" cache). This contains no personal data and you can remove it by clearing site data.</p>
 <h2>Children</h2>
@@ -374,199 +294,24 @@ ${CFG.ga4 ? `<p>We use Google Analytics to understand how many people visit and 
 <h2>Changes</h2>
 <p>We may update this policy from time to time. Changes will be posted on this page with a new "last updated" date.</p>
 <h2>Contact</h2>
-<p>Questions about this policy? Email <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
-`);
-w('404.html', head({ title: `Page not found | ${NAME}`, desc: 'This page could not be found.', url: SITE + '/404.html', image: SITE + '/assets/img/og/home.png' }) + header('') + `
-<main id="top"><article class="page" style="text-align:center"><h1>Game over</h1><p>We couldn't find that page. Let's get you back to the fun.</p><p><a class="btn" href="/" style="text-decoration:none">${PLAY} Play games</a></p></article>
-<section class="sec"><div class="sec-head"><h2>Popular games</h2></div><div class="grid">${popular.slice(0, 4).map(g => card(g)).join('\n')}</div></section></main>
-<script src="/assets/js/site.js?v=${BUILD}" defer></script>
-` + footer());
-
-/* ---------- Arabic pages (/ar/) ---------- */
-const AR = require('./catalog-ar.js');
-const A = g => Object.assign({}, g, AR.games[g.slug]);
-const acat = c => AR.cats[c].name;
-const arCatUrl = c => `/ar/${CATS[c].slug}/`;
-const ARN = n => n; // numbers stay as digits
-function headerAr(active, alt = '/') {
-  const link = (href, key, label, extra = '') => `<a href="${href}"${active === key ? ' class="active" aria-current="page"' : ''}>${ic(key)}<span>${label}</span>${extra}</a>`;
-  return `<header class="topbar">
-<button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="القائمة">${ic('menu')}</button>
-<a class="logo" href="/ar/" aria-label="${NAME}">${LOGO}<span><b>Tappy</b>verse</span></a>
-<form class="search" action="/ar/" role="search" onsubmit="if(window.tvFilter){event.preventDefault();}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" name="q" id="q" placeholder="ابحث في ${games.length} لعبة مجانية…" aria-label="ابحث عن لعبة" autocomplete="off"><kbd>/</kbd></form>
-<span class="streak-chip" id="streak-chip" hidden></span>
-<a class="lang-link" href="${alt}" hreflang="en" lang="en">English</a>
-<a class="rand" id="rand-btn" href="/ar/#all" data-games="${games.map(g => g.slug).join(',')}" aria-label="لعبة عشوائية" title="فاجئني!">${ic('dice')}<span>لعبة عشوائية</span></a>
-</header>
-<div class="shell">
-<nav class="rail nav" id="site-nav" aria-label="القائمة الرئيسية">
-${link('/ar/', 'home', 'الرئيسية')}${link('/ar/#popular', 'popular', 'الأكثر لعبًا')}${link('/ar/#new', 'new', 'ألعاب جديدة')}${link('/ar/#recent-sec', 'recent', 'لعبتها مؤخرًا')}${link('/ar/#all', 'all', 'كل الألعاب', `<em>${games.length}</em>`)}
-<h4>الأقسام</h4>
-${Object.keys(CATS).map(c => link(arCatUrl(c), c, acat(c), `<em>${catN(c)}</em>`)).join('')}
-<h4>${NAME}</h4>
-${link('/about.html', 'about', 'من نحن')}${link('/contact.html', 'contact', 'اتصل بنا')}${link('/privacy.html', 'privacy', 'الخصوصية')}${link(alt, 'globe', 'English')}
-<div class="rail-card" id="install-card" hidden><b>ثبّت ${NAME}</b><p>ألعاب بلمسة واحدة من شاشتك الرئيسية، حتى بدون إنترنت.</p><a href="#" id="install-btn">تثبيت التطبيق</a></div>
-</nav>
-<div class="content">`;
-}
-function footerAr() {
-  return `<footer class="site-footer"><div class="f-grid">
-<div class="f-brand"><a class="logo" href="/ar/">${LOGO}<span><b>Tappy</b>verse</span></a><p>ألعاب متصفح مجانية تبدأ فورًا. بدون تحميل وبدون تسجيل، على أي جهاز.</p></div>
-<div class="f-col"><h4>الأكثر لعبًا</h4>${popular.slice(0, 7).map(g => `<a href="/ar/games/${g.slug}/">${esc(A(g).title)}</a>`).join('')}</div>
-<div class="f-col"><h4>الأقسام</h4>${Object.keys(CATS).map(c => `<a href="${arCatUrl(c)}">ألعاب ${acat(c)}</a>`).join('')}</div>
-<div class="f-col"><h4>${NAME}</h4><a href="/ar/">كل الألعاب</a><a href="/">English</a><a href="/about.html">من نحن</a><a href="/contact.html">اتصل بنا</a><a href="/privacy.html">سياسة الخصوصية</a></div>
-</div><div class="f-bottom"><span>&copy; ${year} ${NAME}</span><a href="#top" class="totop">↑ للأعلى</a></div></footer>
-</div></div>
-<div class="scrim" id="scrim"></div>
-</body>
-</html>
-`;
-}
-function cardAr(g0, rank) {
-  const g = A(g0);
-  return `<a class="card" style="--c:${g.acc}" href="/ar/games/${g.slug}/" data-cat="${g.cat}" data-slug="${g.slug}" data-title="${esc(g.title + ' ' + g0.title.toLowerCase() + ' ' + acat(g.cat) + ' ' + g.tagline)}">
-<div class="thumb">${rank ? `<span class="rank">${rank}</span>` : ''}<img src="/assets/img/thumbs/${g.slug}.svg" alt="${esc(g.title)}" width="400" height="300" loading="lazy"><div class="play-ic"><span>${PLAY}</span></div><span class="pill best" data-best="${g.slug}" hidden></span></div>
-<div class="meta"><h3>${esc(g.title)}</h3><p>${esc(g.tagline)}</p></div></a>`;
-}
-{
-  const featA = A(feat);
-  w('ar/index.html', head({
-    lang: 'ar', alt: '/',
-    title: `${NAME} — ألعاب أونلاين مجانية تلعبها فورًا من المتصفح`,
-    desc: `العب ${games.length} لعبة مجانية على ${NAME}: كلمة اليوم، سوليتير، تفجير الفقاعات، سودوكو، مطابقة البلاط وترتيب الماء، وألعاب أركيد وأكشن تعمل فورًا على الموبايل والكمبيوتر. بدون تحميل وبدون تسجيل.`,
-    url: SITE + '/ar/', image: SITE + '/assets/img/og/home.png',
-    extra: `<script>window.TV_GAMES=${JSON.stringify(games.map(g => { const a = A(g); return { s: g.slug, t: a.title, g: a.tagline, c: acat(g.cat) }; }))}</script>\n`
-  }) + headerAr('home', '/') + `
-<main id="top">
-<h1 class="sr-only">${NAME}: ألعاب أونلاين مجانية</h1>
-<section class="spotlight" aria-label="لعبة مميزة">
-  <a class="feature" id="gotd" href="/ar/games/${feat.slug}/" style="--c:${feat.acc}">
-    <img class="f-bg" src="/assets/img/thumbs/${feat.slug}.svg" alt="" width="400" height="300"><img class="f-art" src="/assets/img/thumbs/${feat.slug}.svg" alt="" width="400" height="300">
-    <div class="f-copy"><span class="kicker">لعبة اليوم</span><h2 id="gotd-title">${esc(featA.title)}</h2><p id="gotd-tag">${esc(featA.tagline)}</p>
-    <div class="f-actions"><span class="btn">${PLAY} العب الآن</span><span class="pill" id="gotd-cat">${acat(feat.cat)}</span></div><span class="f-streak" id="gotd-streak" hidden></span></div>
-  </a>
-  <div class="trending"><h2>الأكثر رواجًا <span>هذا الأسبوع</span></h2>
-  ${popular.slice(1, 5).map((g, i) => `<a class="tr-item" href="/ar/games/${g.slug}/"><b class="n">${i + 1}</b><img src="/assets/img/thumbs/${g.slug}.svg" alt="" width="84" height="63" loading="lazy"><div><strong>${esc(A(g).title)}</strong><span>${acat(g.cat)}</span></div><span class="go">${PLAY}</span></a>`).join('')}
-  </div>
-</section>
-<nav class="cat-strip" aria-label="الأقسام">${Object.keys(CATS).map(c => `<a class="cat-chip" style="--c:${CATC[c]}" href="${arCatUrl(c)}">${ic(c)}<div><b>${acat(c)}</b><span>${catN(c)} ألعاب</span></div></a>`).join('')}</nav>
-<section class="sec hidden" id="recent-sec"><div class="sec-head"><h2>تابع اللعب</h2></div><div class="row" id="recent-row"></div></section>
-<section class="sec" id="popular"><div class="sec-head"><h2>الأكثر لعبًا الآن</h2><a href="#all">عرض الكل ←</a></div>
-<div class="row big">${popular.map((g, i) => cardAr(g, i + 1)).join('\n')}</div></section>
-<section class="sec" id="new"><div class="sec-head"><h2>ألعاب جديدة</h2><a href="#all">كل الألعاب ←</a></div>
-<div class="row">${fresh.map(g => cardAr(g)).join('\n')}</div></section>
-${adSlot('home-banner', 'ad-banner')}
-${Object.keys(CATS).filter(c => catN(c) >= 2).map(c => `<section class="sec"><div class="sec-head"><h2>ألعاب ${acat(c)}</h2><a href="${arCatUrl(c)}">عرض الكل (${catN(c)}) ←</a></div>
-<div class="row">${games.filter(g => g.cat === c).map(g => cardAr(g)).join('\n')}</div></section>`).join('\n')}
-<section class="sec" id="all"><div class="sec-head all-head"><h2>كل الألعاب <span class="pill" id="count">${games.length} لعبة</span></h2>
-<div class="chips" role="tablist" aria-label="تصفية حسب القسم">${cats.map((c, i) => `<button class="chip${i ? '' : ' on'}" data-cat="${c}" role="tab">${c === 'All' ? 'الكل' : acat(c)} <em>${catCount(c)}</em></button>`).join('')}</div></div>
-<div class="grid" id="grid">${games.map(g => cardAr(g)).join('\n')}</div>
-<div class="empty hidden" id="empty">لا توجد ألعاب بهذا الاسم. جرّب كلمة أخرى!</div></section>
-<section class="about-strip">
-  <div class="perk"><i>${ic('bolt')}</i><b>تبدأ بلمسة</b><p>بدون تحميل وبدون حسابات. كل لعبة تفتح في ثوانٍ على الموبايل أو التابلت أو الكمبيوتر.</p></div>
-  <div class="perk"><i>${ic('trophy')}</i><b>اكسر رقمك القياسي</b><p>أعلى النتائج وسلسلة الأيام تُحفظ على جهازك، فارجع في أي وقت وحاول تتخطاها.</p></div>
-  <div class="perk"><i>${ic('wifi')}</i><b>تعمل بدون إنترنت</b><p>ثبّت ${NAME} على شاشتك الرئيسية، والألعاب التي فتحتها تعمل حتى بدون اتصال.</p></div>
-</section>
-<section class="seo-text"><h2>ألعاب أونلاين مجانية تلعبها الآن</h2>
-<p>${NAME} مجموعة متنامية من ألعاب HTML5 الأصلية: <a href="/ar/arcade-games/">ألعاب أركيد</a> سريعة مثل <a href="/ar/games/bubble-pop/">تفجير الفقاعات</a> و<a href="/ar/games/sky-hopper/">الطائر القافز</a>، و<a href="/ar/puzzle-games/">ألعاب ألغاز</a> مثل <a href="/ar/games/daily-word/">كلمة اليوم</a> و<a href="/ar/games/water-sort/">ترتيب الماء</a> و<a href="/ar/games/sudoku/">سودوكو</a>، و<a href="/ar/classic-games/">ألعاب كلاسيكية</a> مثل <a href="/ar/games/solitaire/">سوليتير</a> و<a href="/ar/games/four-in-a-row/">أربعة في صف</a>. كل الألعاب مجانية وتعمل على آيفون وأندرويد والكمبيوتر.</p></section>
-</main>
-<script src="/assets/js/site.js?v=${BUILD}" defer></script>
-` + footerAr());
-
-  const faqAr = g => [
-    [`هل ${g.title} مجانية؟`, `نعم. ${g.title} مجانية بالكامل على ${NAME}، وتعمل من المتصفح بدون تحميل أو حساب أو مشتريات داخل اللعبة.`],
-    [`كيف ألعب ${g.title}؟`, g.controls.map(c => c.replace(' \u2014 ', ': ')).join('، ') + '.'],
-    [`هل أقدر ألعب ${g.title} على الموبايل؟`, `نعم. تعمل على آيفون وأندرويد والتابلت والكمبيوتر. استخدم زر ملء الشاشة لأفضل تجربة على الشاشات الصغيرة.`],
-    [`هل تُحفظ أعلى نتيجة لي؟`, `نعم. أعلى نتيجة تُحفظ تلقائيًا على جهازك، ولا يتم رفع أي بيانات ولا تحتاج تسجيل.`]
-  ];
-  games.forEach(g0 => {
-    const g = A(g0);
-    const related = games.filter(x => x.slug !== g.slug).sort((a, b) => (b.cat === g.cat) - (a.cat === g.cat)).slice(0, 4);
-    const landscape = g.w > g.h, faq = faqAr(g);
-    const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: 'ar', mainEntity: faq.map(q => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) };
-    w(`ar/games/${g.slug}/index.html`, head({
-      lang: 'ar', alt: `/games/${g.slug}/`,
-      title: `${g.title} (${g0.title}) — العب مجانًا أونلاين | ${NAME}`,
-      desc: `العب ${g.title} مجانًا أونلاين. ${g.tagline} تعمل على الموبايل والكمبيوتر بدون تحميل.`,
-      url: `${SITE}/ar/games/${g.slug}/`, image: `${SITE}/assets/img/og/${g.slug}.png`,
-      extra: `<script type="application/ld+json">${JSON.stringify(faqLd)}</script>\n`
-    }) + headerAr(g.cat, `/games/${g.slug}/`) + `
-<main id="top" style="--c:${g.acc}">
-<div class="crumbs"><a href="/ar/">الرئيسية</a> \u2039 <a href="${arCatUrl(g.cat)}">ألعاب ${acat(g.cat)}</a> \u2039 ${esc(g.title)}</div>
-<div class="game-layout">
-  <div>
-    <section id="stage">
-      <img class="ambient" src="/assets/img/thumbs/${g.slug}.svg" alt="" width="400" height="300">
-      <div class="stage-bar"><img class="sb-ic" src="/assets/img/thumbs/${g.slug}.svg" alt="" width="40" height="40"><div class="sb-t"><h1>${esc(g.title)}</h1><span>${acat(g.cat)}</span></div>
-        <div class="hud"><div><span>النتيجة</span><b id="hud-score">0</b></div><div><span>الأعلى</span><b id="hud-best">0</b></div></div>
-        <button class="ibtn" id="btn-mute" aria-label="كتم الصوت" type="button"></button><button class="ibtn" id="btn-fs" aria-label="ملء الشاشة" type="button"></button>
-      </div>
-      <div id="game-wrap"${landscape ? ' class="landscape"' : ''}><canvas id="game" width="${g.w}" height="${g.h}" aria-label="${esc(g.title)}"></canvas><div id="overlay"></div></div>
-    </section>
-    <div class="controls" aria-label="التحكم"><span class="c-h">التحكم</span>${g.controls.map(c => { const p = c.split(' \u2014 '); return `<span class="ctl"><span class="k">${esc(p[0])}</span>${p[1] ? `<span class="a">${esc(p[1])}</span>` : ''}</span>`; }).join('')}</div>
-    ${adSlot('game-below', 'ad-banner')}
-    <section class="info"><h2>عن ${esc(g.title)}</h2><p>${esc(g.desc)}</p>
-      <h2>طريقة اللعب</h2><ul>${g.controls.map(c => `<li>${esc(c)}</li>`).join('')}</ul></section>
-    <section class="info faq"><h2>أسئلة شائعة عن ${esc(g.title)}</h2>${faq.map(q => `<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('')}</section>
-  </div>
-  <aside>
-    ${adSlot('game-sidebar', 'ad-300')}
-    <div class="side-box"><h2>ألعاب مشابهة</h2><div class="mini-list">${related.map(r => `
-      <a class="mini" style="--c:${r.acc}" href="/ar/games/${r.slug}/"><img src="/assets/img/thumbs/${r.slug}.svg" alt="${esc(A(r).title)}" width="86" height="64" loading="lazy"><div><b>${esc(A(r).title)}</b><span>${acat(r.cat)}</span></div><i>\u25C0</i></a>`).join('')}
-    </div></div>
-  </aside>
-</div>
-<section class="sec"><div class="sec-head"><h2>العب بعدها</h2><a href="/ar/">كل الألعاب \u2190</a></div>
-<div class="row">${games.filter(x => x.slug !== g.slug).map(x => cardAr(x)).join('\n')}</div></section>
-</main>
-<script>window.TV_TITLE=${JSON.stringify(g.title)};window.TV_HELP=${JSON.stringify(esc(g.tagline))};window.TV_NEXT=${JSON.stringify(related.map(r => ({ s: r.slug, t: A(r).title })))}</script>
-<script src="/assets/js/engine.js?v=${BUILD}"></script>
-<script src="/games/${g.slug}/game.js?v=${BUILD}"></script>
-<script src="/assets/js/site.js?v=${BUILD}" defer></script>
-` + footerAr());
-  });
-
-  Object.keys(CATS).forEach(c => {
-    const C = AR.cats[c], gs = games.filter(g => g.cat === c), others = games.filter(g => g.cat !== c);
-    w(`ar/${CATS[c].slug}/index.html`, head({
-      lang: 'ar', alt: catUrl(c),
-      title: `${C.h1} أونلاين — بدون تحميل | ${NAME}`, desc: `${C.intro.split('. ')[0]}. ${gs.length} ألعاب مجانية.`,
-      url: SITE + arCatUrl(c), image: `${SITE}/assets/img/og/home.png`
-    }) + headerAr(c, catUrl(c)) + `
-<main id="top">
-<div class="crumbs"><a href="/ar/">الرئيسية</a> \u2039 ألعاب ${C.name}</div>
-<section class="cat-hero" style="--c:${CATC[c]}"><div class="ct-art">${gs.slice(0, 3).map(g => `<img src="/assets/img/thumbs/${g.slug}.svg" alt="" width="400" height="300">`).join('')}</div><span class="kicker">${gs.length} ألعاب مجانية</span><h1>${C.h1}</h1><p>${C.intro}</p>
-<div class="chips">${Object.keys(CATS).map(k => `<a class="chip${k === c ? ' on' : ''}" href="${arCatUrl(k)}">${acat(k)} <em>${catN(k)}</em></a>`).join('')}</div></section>
-<div class="grid">${gs.map(g => cardAr(g)).join('\n')}</div>
-${adSlot('category-banner', 'ad-banner')}
-<section class="seo-text"><h2>عن ألعاب ${C.name}</h2>${gs.map(g => `<p><a href="/ar/games/${g.slug}/">${esc(A(g).title)}</a>: ${esc(A(g).desc)}</p>`).join('')}</section>
-<section class="sec"><div class="sec-head"><h2>ألعاب أخرى</h2><a href="/ar/">كل الألعاب \u2190</a></div>
-<div class="row">${others.map(g => cardAr(g)).join('\n')}</div></section>
-</main>
-<script src="/assets/js/site.js?v=${BUILD}" defer></script>
-` + footerAr());
-  });
-}
+<p>Questions about this policy? Email <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`);
+w('404.html', head({ title: `Page not found | ${NAME}`, desc: 'This page could not be found.', url: SITE + '/404.html', image: SITE + '/assets/img/og/home.png', robots: 'noindex' }) + header('', false) +
+  `<main id="top"><div class="wrap"><article class="page center"><h1>Page not found</h1><p>That page doesn't exist, but there are plenty of games that do.</p><p><a class="btn primary" href="/">${ic('play')} Browse games</a></p></article><div class="grid">${order.slice(0, 4).map(g => card(g, false)).join('')}</div></div></main>\n` + footer(false));
 
 /* ---------- meta files ---------- */
-const urls = ['/', ...Object.keys(CATS).map(catUrl), ...games.map(g => `/games/${g.slug}/`), '/about.html', '/contact.html', '/privacy.html'];
-urls.push('/ar/', ...Object.keys(CATS).map(arCatUrl), ...games.map(g => `/ar/games/${g.slug}/`));
-w('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${updated}</lastmod><changefreq>${u === '/' || u === '/ar/' ? 'daily' : 'weekly'}</changefreq><priority>${u === '/' ? '1.0' : u === '/ar/' || u.includes('/games/') ? '0.9' : u.endsWith('-games/') ? '0.8' : '0.4'}</priority></url>`).join('\n')}\n</urlset>\n`);
+const urls = ['/', ...Object.keys(CATS).map(c => catUrl(c)), ...games.map(g => `/games/${g.slug}/`), '/about.html', '/contact.html', '/privacy.html',
+  '/ar/', ...Object.keys(CATS).map(c => catUrl(c, true)), ...games.map(g => `/ar/games/${g.slug}/`)];
+w('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${updated}</lastmod><changefreq>${u === '/' || u === '/ar/' ? 'daily' : 'weekly'}</changefreq><priority>${u === '/' ? '1.0' : u.includes('/games/') || u === '/ar/' ? '0.9' : u.endsWith('-games/') ? '0.8' : '0.4'}</priority></url>`).join('\n')}\n</urlset>\n`);
 w('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 w('manifest.webmanifest', JSON.stringify({
-  name: `${NAME} — Free Online Games`, short_name: NAME, description: 'Tiny original browser games. Instant play, no downloads.',
-  start_url: './', scope: './', display: 'standalone', background_color: '#0c0b14', theme_color: '#0c0b14',
-  categories: ['games', 'entertainment'],
-  icons: [
-    { src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
-    { src: 'assets/img/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-    { src: 'assets/img/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }
-  ],
-  shortcuts: games.slice(0, 3).map(g => ({ name: g.title, short_name: g.title, url: `./games/${g.slug}/`, icons: [{ src: `assets/img/thumbs/${g.slug}.svg`, sizes: 'any', type: 'image/svg+xml' }] }))
+  name: `${NAME} — Classic Games`, short_name: NAME, description: 'Solitaire, Mahjong, Sudoku, Chess and more. Free, instant, offline.',
+  start_url: './', scope: './', display: 'standalone', background_color: '#f6f7fb', theme_color: '#f6f7fb', categories: ['games', 'entertainment'],
+  icons: [{ src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }, { src: 'assets/img/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: 'assets/img/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }],
+  shortcuts: order.slice(0, 4).map(g => ({ name: g.title, url: `./games/${g.slug}/`, icons: [{ src: `assets/img/thumbs/${g.slug}.svg`, sizes: 'any', type: 'image/svg+xml' }] }))
 }, null, 2));
-w('ads.txt', CLIENT ? `google.com, ${CLIENT.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n` : `# ads.txt for ${SITE.replace('https://', '')}\n# Set adsenseClient in tools/config.js and run node tools/build.js; this file is then written for you.\n`);
-const CORE = ['./', './about.html', `./assets/css/site.css?v=${BUILD}`, `./assets/css/fonts.css?v=${BUILD}`, `./assets/js/site.js?v=${BUILD}`, `./assets/js/engine.js?v=${BUILD}`, './favicon.svg', './manifest.webmanifest', './assets/img/icon-192.png',
-  ...Object.keys(CATS).map(c => `./${CATS[c].slug}/`), ...games.flatMap(g => [`./games/${g.slug}/`, `./games/${g.slug}/game.js?v=${BUILD}`, `./assets/img/thumbs/${g.slug}.svg`])];
+w('ads.txt', CLIENT ? `google.com, ${CLIENT.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n` : '# Set adsenseClient in tools/config.js and rebuild.\n');
+const CORE = ['./', `./assets/css/site.css?v=${BUILD}`, `./assets/css/game.css?v=${BUILD}`, `./assets/js/site.js?v=${BUILD}`, `./assets/js/play.js?v=${BUILD}`, `./assets/js/cards.js?v=${BUILD}`, './favicon.svg', './manifest.webmanifest',
+  ...games.flatMap(g => [`./games/${g.slug}/`, `./games/${g.slug}/game.js?v=${BUILD}`, `./assets/img/thumbs/${g.slug}.svg`])];
 fs.writeFileSync(path.join(ROOT, 'sw.js'), `/* Tappyverse offline cache. Generated by tools/build.js. */
 const V = 'tv-${BUILD}';
 const CORE = ${JSON.stringify(CORE)};
@@ -575,12 +320,9 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;
-  if (r.mode === 'navigate') {
-    e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); return res; }).catch(() => caches.match(r).then(m => m || caches.match('./'))));
-    return;
-  }
+  if (r.mode === 'navigate') { e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); return res; }).catch(() => caches.match(r).then(m => m || caches.match('./')))); return; }
   e.respondWith(caches.match(r).then(m => { const net = fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; }).catch(() => m); return m || net; }));
 });
 `);
 w('.nojekyll', '');
-console.log('Built', games.length, 'game pages,', Object.keys(CATS).length, 'category pages' + (CLIENT ? ', AdSense ON (' + CLIENT + ')' : ', AdSense off (set tools/config.js)') + (CFG.ga4 ? ', GA4 ON' : ''));
+console.log('Built', games.length, 'games (+ Arabic),', Object.keys(CATS).length, 'categories,', Object.keys(MOVED).length, 'redirects' + (CLIENT ? ', AdSense ON' : ''));

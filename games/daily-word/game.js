@@ -1,122 +1,154 @@
+/* Daily Word: guess the hidden 5-letter word in 6 tries. One shared word a day, plus unlimited practice. */
 (function () {
-  var W = 420, H = 700;
+  'use strict';
+  var T = TV.T, AR = document.documentElement.lang === 'ar';
   var WORDS = 'about above actor acute admit adopt adult after again agent agree ahead alarm album alert alike alive allow alone along alter amber amuse angel anger angle angry apple apply arena argue arise armor aroma arrow aside asset audio avoid awake award aware awful bacon badge baker basic basin batch beach beard beast begin being belly bench berry birth black blade blame bland blank blast blaze bleak blend bless blind blink block blond blood bloom blown board boast bonus boost booth bound brain brake brand brave bread break breed brick bride brief bring brisk broad broke brook broom brown brush buddy build built bunch burst cabin cable camel candy canoe cargo carry catch cause cedar chain chair chalk champ charm chart chase cheap check cheek cheer chess chest chief child chill china choir chord chunk cider cigar civic claim clamp clash class clean clear clerk click cliff climb cling clock close cloth cloud clown coach coast cocoa color comet comic coral couch count court cover crack craft crane crash crate crawl crazy cream creek crest crisp crowd crown crude crumb crush crust cubic curve cycle daily dairy daisy dance dealt death decay delay delta dense depth diary dirty disco ditch diver dizzy dodge doubt dough draft drain drama drank dream dress dried drift drill drink drive drone drown eager eagle early earth easel eaten eight elbow elder elect elite empty enemy enjoy enter entry equal error erupt essay event every exact exist extra fable faint fairy faith false fancy feast fence ferry fetch fever fiber field fiery fifth fifty fight final first flame flash flask fleet flesh flick fling float flock flood floor flour fluid flute focus foggy force forge forth forty forum found frame frank fraud fresh fried frock frost froze fruit fudge fully funny fuzzy gamer gauge ghost giant given glass gleam glide globe gloom glory glove going goose grace grade grain grand grant grape graph grasp grass grave gravy great greed green greet grill grind groan group grove growl grown guard guess guest guide guilt habit happy harsh haste hatch haunt haven heart heavy hedge hello hippo hobby honey honor horse hotel hound house hover human humid humor hurry ideal image index inner input irony issue ivory jelly jewel joint jolly judge juice juicy jumbo karma kayak knife knock known label labor lance large laser later laugh layer learn lemon level light lilac limit linen liver llama local lodge logic loose lover lower loyal lucky lunar lunch lying magic major maker mango maple march marsh match mayor medal media melon mercy merit merry metal meter midst might minor minty mirth model moist money month moose moral motor mount mouse mouth movie muddy mural music nacho naive nerve never night ninja noble noise north novel nurse nylon ocean offer often olive onion opera orbit order organ other otter ought outer owner oxide paint panda panel panic paper party pasta paste patch pause peace peach pearl pedal penny perch phase phone photo piano piece pilot pinch pizza place plain plane plank plant plate plaza plead pluck plumb plume plump point polar porch pound power press price pride prime print prize probe proof proud prune pulse punch pupil puppy purse queen quest quick quiet quilt quirk quota quote radar radio rainy raise rally ranch range rapid raven reach react ready realm rebel refer relax relay reply rhyme rider ridge rifle right rigid rinse risky rival river roast robin robot rocky rodeo rogue roost rough round route royal rugby ruler rumor rural rusty saint salad salon salsa sandy sauce scale scarf scary scene scent scoop scope score scout scrap screw scrub seize sense serve seven shade shake shall shape share shark sharp sheep sheet shelf shell shift shine shiny shirt shock shore short shout shrub shrug sight silly since siren skate skill skirt skull slate sleep slice slide slope smart smell smile smoke snack snake sneak solar solid solve sonic sorry sound south space spare spark speak spear speed spell spend spice spicy spike spill spine spoon sport spray squad stack staff stage stain stair stake stamp stand stare start state steak steam steel steep stern stick still sting stock stone stool storm story stove straw strip stuck study stuff style sugar suite sunny super surge swamp swarm sweat sweep sweet swept swift swing sword syrup table taken tango taste teach teeth tempo tense tenth thank theme there thick thief thing think third thorn those three threw throw thumb tiger tight timer toast today token topic torch total touch tough towel tower toxic trace track trade trail train trait treat trend trial tribe trick tried troop truck truly trunk trust truth tulip tumor tuner twice twist ultra uncle under union unity until upper upset urban usage usual vague valid value vapor vault venue verse video vigor villa vinyl viola viral virus visit vital vivid vocal voice voter wagon waist waste watch water weary weave wedge weird whale wheat wheel where while whirl white whole widen width witch woman world worry worth would wound woven wrist write wrong yacht yeast yield young youth zebra zesty'.split(' ');
-  var GX = 49, GY = 84, TS = 58, GAP = 8, ROWS = 6;
-  var KROWS = ['QWERTYUIOP', 'ASDFGHJKL', '<ZXCVBNM>'];
-  var C_HIT = '#2fd27a', C_NEAR = '#ffc93d', C_MISS = '#34314f', F = 'Fredoka, system-ui, sans-serif';
-  var answer, rows, cur, row, keys, lock, words, label, msg, msgT, shake, reveal, hint, keyRects = [];
-  function dayNum() { return Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000); }
-  function dailyWord() { var d = dayNum(); return WORDS[(d * 7919 + 13) % WORDS.length].toUpperCase(); }
-  function newWord(first) {
-    var dailyDone = TV.store.get('daily_word', 0) === dayNum();
-    if (first && !dailyDone) { answer = dailyWord(); label = "Today's word"; }
-    else { do { answer = WORDS[(Math.random() * WORDS.length) | 0].toUpperCase(); } while (answer === dailyWord()); label = 'Bonus word ' + (words + 1); }
-    rows = []; cur = ''; row = 0; keys = {}; lock = 0; shake = 0; reveal = null; hint = null;
+  var DICT = {}; WORDS.forEach(function (w) { DICT[w] = 1; });
+  var ROWS = 6, LEN = 5;
+  var G, s, tiles = [], keyEls = {}, busy = false;
+  var L = AR ? { daily: 'كلمة اليوم', practice: 'تدريب', notWord: 'ليست كلمة', short: 'أحرف غير كافية', share: 'مشاركة', copied: 'تم النسخ!', answer: 'الكلمة كانت', next: 'كلمة جديدة بعد', solved: 'أحسنت!', guess: 'محاولات', dist: 'توزيع المحاولات', played: 'لعبت', wins: 'نسبة الفوز', streak: 'السلسلة', maxs: 'أطول سلسلة', practiceQ: 'العب كلمة تدريب' }
+    : { daily: 'Daily', practice: 'Practice', notWord: 'Not a word', short: 'Not enough letters', share: 'Share', copied: 'Copied to clipboard', answer: 'The word was', next: 'Next word in', solved: 'Solved!', guess: 'guesses', dist: 'Guess distribution', played: 'Played', wins: 'Win %', streak: 'Streak', maxs: 'Max streak', practiceQ: 'Play a practice word' };
+  var PRAISE = AR ? ['عبقري!', 'رائع!', 'ممتاز!', 'جميل!', 'جيد!', 'في اللحظة الأخيرة!'] : ['Genius!', 'Magnificent!', 'Impressive!', 'Splendid!', 'Great!', 'Phew!'];
+
+  s = TV.shell({
+    slug: 'daily-word', title: 'Daily Word', cls: 'dw', stats: [], label: true, noTime: true, noConfirm: true,
+    buttons: [
+      { id: 'daily', icon: 'daily', label: L.daily, onClick: function () { begin('daily'); } },
+      { id: 'practice', icon: 'shuffle', label: L.practice, onClick: function () { s.newGame(true, 'practice'); } },
+      { id: 'stats', icon: 'settings', label: AR ? 'الإحصاءات' : 'Stats', onClick: showStats }
+    ],
+    onNew: function (m) { begin(m || 'practice'); }, onSave: save, onKey: onKey, onResize: fit
+  });
+  s.btn.stats.querySelector('svg').outerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>';
+  var wrap = TV.el('div', 'dw-wrap'), board = TV.el('div', 'dw-grid'), kb = TV.el('div', 'dw-kb');
+  wrap.appendChild(board); wrap.appendChild(kb); s.board.appendChild(wrap);
+  for (var r = 0; r < ROWS; r++) { var row = TV.el('div', 'dw-row'); tiles.push([]); for (var c = 0; c < LEN; c++) { var t = TV.el('div', 'dw-t'); row.appendChild(t); tiles[r].push(t); } board.appendChild(row); }
+  ['qwertyuiop', 'asdfghjkl', '>zxcvbnm<'].forEach(function (line) {
+    var row = TV.el('div', 'dw-kr');
+    line.split('').forEach(function (ch) {
+      var k = TV.el('button', 'dw-k' + (ch === '>' || ch === '<' ? ' wide' : ''), ch === '>' ? (AR ? 'إدخال' : 'Enter') : ch === '<' ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-6 6M11 9l6 6"/></svg>' : ch);
+      k.type = 'button'; k.dataset.k = ch; row.appendChild(k); if (ch !== '>' && ch !== '<') keyEls[ch] = k;
+    });
+    kb.appendChild(row);
+  });
+  kb.addEventListener('click', function (e) { var k = e.target.closest('.dw-k'); if (!k) return; press(k.dataset.k === '>' ? 'Enter' : k.dataset.k === '<' ? 'Backspace' : k.dataset.k); k.blur(); });
+
+  function dailyWord(day) { var idx = TV.shuffle(WORDS.map(function (_, i) { return i; }), TV.rng(20260101))[day % WORDS.length]; return WORDS[idx]; }
+  function begin(mode) {
+    if (mode === 'daily') {
+      var day = TV.dayNum(), sv = TV.store.get('dw_daily', null);
+      if (sv && sv.day === day) G = sv; else G = { mode: 'daily', day: day, ans: dailyWord(day), rows: [], cur: '', done: false, won: false };
+    } else {
+      var sp = TV.store.get('dw_prac', null);
+      G = sp && !sp.done && mode !== 'fresh' && !G ? sp : { mode: 'practice', ans: WORDS[Math.floor(Math.random() * WORDS.length)], rows: [], cur: '', done: false, won: false };
+      if (G.done) G = { mode: 'practice', ans: WORDS[Math.floor(Math.random() * WORDS.length)], rows: [], cur: '', done: false, won: false };
+    }
+    s.label(G.mode === 'daily' ? L.daily + ' #' + (G.day - 20799) : L.practice);
+    s.btn.daily.classList.toggle('on', G.mode === 'daily'); s.btn.practice.classList.toggle('on', G.mode === 'practice');
+    paint(true);
+    if (G.done && G.mode === 'daily') setTimeout(showStats, 400);
   }
-  function score(guess) {
-    var res = [0, 0, 0, 0, 0], left = {};
-    for (var i = 0; i < 5; i++) { if (guess[i] === answer[i]) res[i] = 2; else left[answer[i]] = (left[answer[i]] || 0) + 1; }
-    for (var j = 0; j < 5; j++) if (!res[j] && left[guess[j]]) { res[j] = 1; left[guess[j]]--; }
+  function score(guess, ans) {
+    var res = ['b', 'b', 'b', 'b', 'b'], left = {};
+    for (var i = 0; i < LEN; i++) { if (guess[i] === ans[i]) res[i] = 'g'; else left[ans[i]] = (left[ans[i]] || 0) + 1; }
+    for (i = 0; i < LEN; i++) if (res[i] !== 'g' && left[guess[i]]) { res[i] = 'y'; left[guess[i]]--; }
     return res;
   }
-  function say(t) { msg = t; msgT = 1.8; }
-  function typeChar(g, ch) {
-    if (lock > 0 || reveal) return;
-    if (ch === '<') { if (cur.length) { cur = cur.slice(0, -1); TV.sfx.tone(300, 0.04, 'triangle', 0.12); } return; }
-    if (ch === '>') { submit(g); return; }
-    if (cur.length < 5) { cur += ch; TV.sfx.tone(520 + cur.length * 40, 0.05, 'triangle', 0.14); }
-  }
-  function submit(g) {
-    if (cur.length < 5) { shake = 0.4; say('Need 5 letters'); TV.sfx.hit(); return; }
-    var res = score(cur);
-    rows.push({ w: cur, r: res, t: 0 }); reveal = rows[rows.length - 1];
-    lock = 5 * 0.2 + 0.35; cur = ''; row++;
-  }
-  function settle(g) {
-    var last = rows[rows.length - 1];
-    for (var i = 0; i < 5; i++) { var k = last.w[i]; keys[k] = Math.max(keys[k] == null ? -1 : keys[k], last.r[i]); }
-    reveal = null;
-    var won = last.r.every(function (v) { return v === 2; });
-    if (won) {
-      var pts = (ROWS + 1 - rows.length) * 50 + words * 20;
-      if (label === "Today's word") { TV.store.set('daily_word', dayNum()); pts += 100; }
-      words++; g.addScore(pts); TV.sfx.power(); g.flash = 0.25;
-      g.fx.burst(W / 2, GY + (rows.length - 0.5) * (TS + GAP), [C_HIT, '#fff', C_NEAR], 30, 260, { gravity: 300, life: 0.9 });
-      g.fx.text(W / 2, GY + rows.length * (TS + GAP) - 10, ['Genius!', 'Brilliant!', 'Great!', 'Nice!', 'Solid!', 'Phew!'][rows.length - 1] + ' +' + pts, '#ffe14a', 30);
-      lock = 1.7;
-      setTimeout(function () { if (g.state === 'play') { if (words % 3 === 0) g.adBreak('word'); newWord(false); } }, 1700);
-    } else if (rows.length >= ROWS) {
-      g.over('The word was ' + answer);
-    } else TV.sfx.tone(last.r.some(function (v) { return v; }) ? 440 : 260, 0.08, 'sine', 0.15);
-  }
-  TV.createGame({
-    slug: 'daily-word', title: 'Daily Word', width: W, height: H,
-    help: 'Guess the hidden <b>5-letter word</b> in 6 tries.<br><b style="color:#2fd27a">Green</b> = right spot, <b style="color:#ffc93d">gold</b> = in the word.<br>Solve today’s word, then keep your streak going!',
-    canRevive: function () { return rows.length >= ROWS; },
-    revive: function (g) {
-      rows.pop(); row--; lock = 0; reveal = null;
-      var free = []; for (var i = 0; i < 5; i++) { if (!rows.some(function (r) { return r.r[i] === 2; })) free.push(i); }
-      var p = free.length ? free[(Math.random() * free.length) | 0] : 0; hint = { i: p, ch: answer[p] };
-      say('Hint: letter ' + (p + 1) + ' is ' + answer[p]);
-    },
-    reset: function () { words = 0; msg = ''; msgT = 0; newWord(true); },
-    onChar: function (g, ch) { typeChar(g, ch); },
-    onKey: function (g, k) { if (k === 'erase') typeChar(g, '<'); else if (k === 'action') typeChar(g, '>'); },
-    onPress: function (g, x, y) {
-      for (var i = 0; i < keyRects.length; i++) { var r = keyRects[i]; if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) { r.p = 1; typeChar(g, r.k); return; } }
-    },
-    update: function (g, dt) {
-      if (reveal) { reveal.t += dt; }
-      if (lock > 0) { lock -= dt; if (lock <= 0 && reveal) settle(g); }
-    },
-    idle: function (g, dt) { shake = Math.max(0, shake - dt); msgT = Math.max(0, msgT - dt); keyRects.forEach(function (r) { r.p = Math.max(0, (r.p || 0) - dt * 6); }); },
-    draw: function (g, c) {
-      var bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1b1640'); bg.addColorStop(1, '#0d0b1e'); c.fillStyle = bg; c.fillRect(-20, -20, W + 40, H + 40);
-      c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.font = '700 15px ' + F; c.fillStyle = label === "Today's word" ? '#c6ff3d' : '#a9a6c4';
-      c.fillText((label === "Today's word" ? '☀ ' : '') + label.toUpperCase(), W / 2, 26);
-      c.font = '600 13px ' + F; c.fillStyle = '#75729a'; c.fillText('Words solved: ' + words, W / 2, 50);
-      for (var r = 0; r < ROWS; r++) {
-        var data = rows[r], typing = r === rows.length && !reveal, sx = typing && shake ? Math.sin(shake * 60) * 8 * shake / 0.4 : 0;
-        for (var i = 0; i < 5; i++) {
-          var x = GX + i * (TS + GAP) + sx, y = GY + r * (TS + GAP), ch = '', st = -1, sc = 1;
-          if (data) {
-            ch = data.w[i];
-            var t0 = i * 0.2, prog = data === reveal ? TV.clamp((data.t - t0) / 0.3, 0, 1) : 1;
-            sc = Math.abs(Math.cos(prog * Math.PI)); if (prog > 0.5) st = data.r[i]; else st = -2;
-          } else if (typing) { ch = cur[i] || ''; if (!ch && hint && hint.i === i) ch = ''; }
-          c.save(); c.translate(x + TS / 2, y + TS / 2); c.scale(1, Math.max(0.02, sc));
-          TV.roundRect(c, -TS / 2, -TS / 2, TS, TS, 10);
-          if (st >= 0) { c.fillStyle = [C_MISS, C_NEAR, C_HIT][st]; c.fill(); }
-          else { c.fillStyle = 'rgba(255,255,255,.04)'; c.fill(); c.lineWidth = 2; c.strokeStyle = ch ? '#8b84c9' : 'rgba(255,255,255,.14)'; c.stroke(); }
-          if (!ch && typing && hint && hint.i === i) { c.fillStyle = 'rgba(198,255,61,.35)'; c.font = '700 30px ' + F; c.fillText(hint.ch, 0, 2); }
-          if (ch) { c.fillStyle = st === 1 ? '#2a1d00' : '#fff'; c.font = '700 32px ' + F; c.fillText(ch, 0, 2); }
-          c.restore();
-        }
+  function paint(fresh) {
+    var keyState = {};
+    for (var r = 0; r < ROWS; r++) {
+      var w = G.rows[r], sc = w ? score(w, G.ans) : null;
+      for (var c = 0; c < LEN; c++) {
+        var t = tiles[r][c], ch = w ? w[c] : r === G.rows.length ? (G.cur[c] || '') : '';
+        t.textContent = ch; t.className = 'dw-t' + (ch ? ' f' : '') + (sc ? ' ' + sc[c] : '');
+        if (sc) { var prev = keyState[ch]; if (sc[c] === 'g' || (sc[c] === 'y' && prev !== 'g') || !prev) keyState[ch] = sc[c] === 'b' && prev ? prev : sc[c]; }
       }
-      if (msgT > 0) {
-        c.globalAlpha = Math.min(1, msgT * 3); c.font = '700 16px ' + F; var mw = c.measureText(msg).width + 32;
-        TV.roundRect(c, W / 2 - mw / 2, GY + ROWS * (TS + GAP) - 2, mw, 30, 15); c.fillStyle = '#f4f2ff'; c.fill();
-        c.fillStyle = '#14122a'; c.fillText(msg, W / 2, GY + ROWS * (TS + GAP) + 13); c.globalAlpha = 1;
-      }
-      keyRects = keyRects.length ? keyRects : (function () {
-        var out = [], kw = 35, kh = 52, kg = 6, y0 = 506;
-        KROWS.forEach(function (rw, ri) {
-          var widths = rw.split('').map(function (k) { return k === '<' || k === '>' ? 56 : kw; });
-          var tot = widths.reduce(function (a, b) { return a + b; }, 0) + kg * (rw.length - 1), x = (W - tot) / 2;
-          rw.split('').forEach(function (k, ki) { out.push({ k: k, x: x, y: y0 + ri * (kh + 9), w: widths[ki], h: kh, p: 0 }); x += widths[ki] + kg; });
-        });
-        return out;
-      })();
-      keyRects.forEach(function (k) {
-        var st = keys[k.k], yy = k.y + (k.p || 0) * 3;
-        TV.roundRect(c, k.x, yy, k.w, k.h, 8);
-        c.fillStyle = st === 2 ? C_HIT : st === 1 ? C_NEAR : st === 0 ? '#1a1830' : '#4a4672'; c.fill();
-        c.fillStyle = st === 1 ? '#2a1d00' : st === 0 ? '#5d5a80' : '#fff';
-        if (k.k === '<') { c.font = '700 20px ' + F; c.fillText('⌫', k.x + k.w / 2, yy + k.h / 2 + 1); }
-        else if (k.k === '>') { c.font = '700 13px ' + F; c.fillText('ENTER', k.x + k.w / 2, yy + k.h / 2 + 1); }
-        else { c.font = '700 19px ' + F; c.fillText(k.k, k.x + k.w / 2, yy + k.h / 2 + 1); }
-      });
     }
-  });
+    Object.keys(keyEls).forEach(function (ch) { keyEls[ch].className = 'dw-k' + (keyState[ch] ? ' ' + keyState[ch] : ''); });
+    void fresh;
+  }
+  function onKey(k) {
+    if (k === 'Enter' || k === 'Backspace' || /^[a-zA-Z]$/.test(k)) { press(k.length === 1 ? k.toLowerCase() : k); return true; }
+    return false;
+  }
+  function press(k) {
+    if (!G || G.done || busy) return;
+    if (k === 'Backspace') { G.cur = G.cur.slice(0, -1); paint(); return; }
+    if (k === 'Enter') return submit();
+    if (G.cur.length < LEN && /^[a-z]$/.test(k)) {
+      G.cur += k; paint(); var t = tiles[G.rows.length][G.cur.length - 1]; t.classList.add('pop'); TV.sfx.click();
+      if (G.mode === 'daily' || G.rows.length) s.dirty();
+    }
+  }
+  function shake(msg) {
+    s.toast(msg); var row = board.children[G.rows.length]; row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); TV.sfx.bad();
+  }
+  // accept list words, and other real-looking words (needs a vowel, no triple letters)
+  function plausible(w) { return DICT[w] || (/[aeiouy]/.test(w) && !/(.)\1\1/.test(w) && !/[^aeiouy]{4}/.test(w.replace(/^(sch|str|spr|scr|spl|thr|chr|shr)/, 'x'))); }
+  function submit() {
+    if (G.cur.length < LEN) return shake(L.short);
+    if (!plausible(G.cur)) return shake(L.notWord);
+    s.dirty();
+    var w = G.cur, rIdx = G.rows.length, sc = score(w, G.ans); G.rows.push(w); G.cur = ''; busy = true;
+    tiles[rIdx].forEach(function (t, c) {
+      setTimeout(function () { t.classList.add('flip'); setTimeout(function () { t.className = 'dw-t f ' + sc[c] + ' flip2'; TV.sfx.flip(); }, 180); }, c * 260);
+    });
+    setTimeout(function () {
+      busy = false; paint();
+      if (w === G.ans) { G.done = G.won = true; finish(); }
+      else if (G.rows.length >= ROWS) { G.done = true; finish(); }
+      save();
+    }, LEN * 260 + 260);
+  }
+  function stats() { return TV.store.get('dw_stats', { p: 0, w: 0, s: 0, m: 0, d: [0, 0, 0, 0, 0, 0], last: -1 }); }
+  function finish() {
+    if (G.mode === 'daily') {
+      var st = stats(); st.p++;
+      if (G.won) { st.w++; st.d[G.rows.length - 1]++; st.s = st.last === G.day - 1 ? st.s + 1 : 1; st.m = Math.max(st.m, st.s); } else st.s = 0;
+      st.last = G.day; TV.store.set('dw_stats', st);
+    }
+    if (G.won) {
+      TV.sfx.win(); s.confetti && s.confetti();
+      tiles[G.rows.length - 1].forEach(function (t, c) { setTimeout(function () { t.classList.add('dance'); }, c * 90); });
+      s.toast(PRAISE[G.rows.length - 1]);
+    } else s.toast(L.answer + ' ' + G.ans.toUpperCase());
+    if (G.mode === 'daily') TV.track && TV.track('game_win', { game: 'daily-word', won: G.won, guesses: G.rows.length });
+    setTimeout(function () { G.mode === 'daily' ? showStats() : practiceDone(); }, 1500);
+  }
+  function practiceDone() {
+    s.modal({ icon: G.won ? '🎉' : '📖', title: G.won ? PRAISE[G.rows.length - 1] : L.answer + ' ' + G.ans.toUpperCase(), body: G.won ? '<p>' + G.rows.length + '/6 ' + L.guess + '</p>' : '',
+      buttons: [{ label: L.daily, onClick: function () { begin('daily'); } }, { label: L.practiceQ, primary: true, onClick: function () { s.newGame(true, 'fresh'); } }] });
+  }
+  function grid() { return G.rows.map(function (w) { return score(w, G.ans).map(function (x) { return x === 'g' ? '🟩' : x === 'y' ? '🟨' : '⬜'; }).join(''); }).join('\n'); }
+  function showStats() {
+    var st = stats(), mx = Math.max.apply(null, st.d.concat([1]));
+    var dist = st.d.map(function (n, i) { var me = G && G.mode === 'daily' && G.won && G.rows.length === i + 1; return '<div class="dw-bar"><span>' + (i + 1) + '</span><i style="width:' + Math.max(8, n / mx * 100) + '%"' + (me ? ' class="me"' : '') + '>' + n + '</i></div>'; }).join('');
+    var body = '<div class="gs-statgrid"><div><b>' + st.p + '</b><span>' + L.played + '</span></div><div><b>' + (st.p ? Math.round(st.w / st.p * 100) : 0) + '</b><span>' + L.wins + '</span></div><div><b>' + st.s + '</b><span>' + L.streak + '</span></div><div><b>' + st.m + '</b><span>' + L.maxs + '</span></div></div>' +
+      '<h3 class="dw-h3">' + L.dist + '</h3><div class="dw-dist">' + dist + '</div>';
+    var doneToday = G && G.mode === 'daily' && G.done;
+    if (doneToday) body += '<p class="dw-next">' + L.next + ' <b data-cd></b></p>';
+    var btns = [];
+    if (doneToday) btns.push({ label: L.share, primary: true, keep: true, onClick: share });
+    btns.push({ label: L.practiceQ, primary: !doneToday, onClick: function () { s.newGame(true, 'fresh'); } });
+    s.dismissable = true;
+    var d = s.modal({ title: AR ? 'الإحصاءات' : 'Statistics', body: body, buttons: btns });
+    var cd = d.querySelector('[data-cd]');
+    if (cd) { var tick = function () { if (!document.body.contains(cd)) return clearInterval(iv); var n = new Date(), m = new Date(n); m.setHours(24, 0, 0, 0); var sec = Math.floor((m - n) / 1000); cd.textContent = Math.floor(sec / 3600) + ':' + ('0' + Math.floor(sec % 3600 / 60)).slice(-2) + ':' + ('0' + sec % 60).slice(-2); }; tick(); var iv = setInterval(tick, 1000); }
+  }
+  function share() {
+    var txt = 'Tappyverse Daily Word #' + (G.day - 20799) + ' ' + (G.won ? G.rows.length : 'X') + '/6\n\n' + grid() + '\n\nhttps://tappyverse.me/games/daily-word/';
+    var done = function () { s.toast(L.copied); };
+    if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) navigator.share({ text: txt }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt); done(); });
+    else { fallbackCopy(txt); done(); }
+  }
+  function fallbackCopy(txt) { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); }
+  function save() { if (!G) return; if (G.mode === 'daily') TV.store.set('dw_daily', G); else TV.store.set('dw_prac', G); }
+  function fit() {
+    var Wd = s.board.clientWidth, H = s.board.clientHeight; if (!Wd || !H) return;
+    var kbH = Math.min(200, H * 0.32), tile = Math.min((Wd - 40) / 5.4, (H - kbH - 40) / 6.5, 66);
+    wrap.style.setProperty('--t', Math.max(30, tile) + 'px'); wrap.style.setProperty('--kh', Math.max(40, Math.min(58, kbH / 3.4)) + 'px');
+  }
+  fit();
+  begin(TV.store.get('dw_daily', {}).day === TV.dayNum() && TV.store.get('dw_daily', {}).done && /practice/.test(location.hash) ? 'practice' : 'daily');
 })();

@@ -1,12 +1,12 @@
 {
-  "name": "Tappyverse — Free Online Games",
+  "name": "Tappyverse — Classic Games",
   "short_name": "Tappyverse",
-  "description": "Tiny original browser games. Instant play, no downloads.",
+  "description": "Solitaire, Mahjong, Sudoku, Chess and more. Free, instant, offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0c0b14",
-  "theme_color": "#0c0b14",
+  "background_color": "#f6f7fb",
+  "theme_color": "#f6f7fb",
   "categories": [
     "games",
     "entertainment"
@@ -33,36 +33,44 @@
   ],
   "shortcuts": [
     {
-      "name": "Sky Hopper",
-      "short_name": "Sky Hopper",
-      "url": "./games/sky-hopper/",
+      "name": "Solitaire",
+      "url": "./games/solitaire/",
       "icons": [
         {
-          "src": "assets/img/thumbs/sky-hopper.svg",
+          "src": "assets/img/thumbs/solitaire.svg",
           "sizes": "any",
           "type": "image/svg+xml"
         }
       ]
     },
     {
-      "name": "Number Merge",
-      "short_name": "Number Merge",
-      "url": "./games/number-merge/",
+      "name": "Mahjong Solitaire",
+      "url": "./games/mahjong/",
       "icons": [
         {
-          "src": "assets/img/thumbs/number-merge.svg",
+          "src": "assets/img/thumbs/mahjong.svg",
           "sizes": "any",
           "type": "image/svg+xml"
         }
       ]
     },
     {
-      "name": "Neon Dash",
-      "short_name": "Neon Dash",
-      "url": "./games/neon-dash/",
+      "name": "Sudoku",
+      "url": "./games/sudoku/",
       "icons": [
         {
-          "src": "assets/img/thumbs/neon-dash.svg",
+          "src": "assets/img/thumbs/sudoku.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Poker Grid",
+      "url": "./games/poker-grid/",
+      "icons": [
+        {
+          "src": "assets/img/thumbs/poker-grid.svg",
           "sizes": "any",
           "type": "image/svg+xml"
         }
