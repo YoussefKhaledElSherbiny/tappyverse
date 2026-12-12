@@ -210,6 +210,8 @@
       } catch (e) {}
     }
     var adPaused = false;
+    // Interstitial between levels for level-based games (AdSense paces how often one really shows).
+    g.adBreak = function (name) { showAd('next', def.slug + '-' + (name || 'level')); };
     hudBest.textContent = g.best;
 
     var SHARE_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v14"/></svg>';
@@ -328,9 +330,11 @@
 
     var keyMap = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down', ' ': 'action', Enter: 'action', '1': 'k1', '2': 'k2', '3': 'k3', '4': 'k4', '5': 'k5', '6': 'k6', '7': 'k7', '8': 'k8', '9': 'k9', Backspace: 'erase', Delete: 'erase', '0': 'erase', f: 'flag', F: 'flag' };
     window.addEventListener('keydown', function (e) {
-      var k = keyMap[e.key]; if (!k) return;
       var tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (e.target && e.target.isContentEditable)) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      // Letter games get raw letters (word games), instead of the WASD/F mappings.
+      if (def.onChar && g.state === 'play' && /^[a-zA-Z]$/.test(e.key)) { e.preventDefault(); ensureAudio(); def.onChar(g, e.key.toUpperCase()); return; }
+      var k = keyMap[e.key]; if (!k) return;
       e.preventDefault(); ensureAudio();
       if (e.repeat) { g.keys[k] = true; return; }
       g.keys[k] = true;

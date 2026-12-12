@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://youssefkhaledelsherbiny.github.io/tappyverse/sitemap.xml
+Sitemap: https://tappyverse.me/sitemap.xml

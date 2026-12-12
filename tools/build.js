@@ -43,7 +43,7 @@ w('favicon.svg', LOGO.replace(' aria-hidden="true"', ''));
 // Cover art is drawn in code (tools/art.js); Fredoka stays embedded for in-game thumb text.
 const art = require('./art.js');
 games.forEach(g => { g.svg = art[g.slug](); w(`assets/img/thumbs/${g.slug}.svg`, g.svg); });
-const ACC = { 'solitaire': '#1f8a55', 'four-in-a-row': '#e8590c', 'block-pop': '#7c5cff', 'sudoku': '#3b5bdb', 'mine-hunt': '#5c940d', 'memory-flip': '#ff6fae', 'orbit-blaster': '#c03dd6', 'sky-hopper': '#3a9bff', 'number-merge': '#ff5c39', 'neon-dash': '#2850ff', 'brick-blitz': '#00a89a', 'snake-rush': '#3dbe5a', 'color-rush': '#ffe14a', 'stack-tower': '#ff6b4a' };
+const ACC = { 'daily-word': '#2fd27a', 'tile-match': '#2b8a6e', 'bubble-pop': '#3d9bff', 'water-sort': '#b06bff', 'solitaire': '#1f8a55', 'four-in-a-row': '#e8590c', 'block-pop': '#7c5cff', 'sudoku': '#3b5bdb', 'mine-hunt': '#5c940d', 'memory-flip': '#ff6fae', 'orbit-blaster': '#c03dd6', 'sky-hopper': '#3a9bff', 'number-merge': '#ff5c39', 'neon-dash': '#2850ff', 'brick-blitz': '#00a89a', 'snake-rush': '#3dbe5a', 'color-rush': '#ffe14a', 'stack-tower': '#ff6b4a' };
 games.forEach(g => { g.acc = ACC[g.slug] || '#ff4d3a'; });
 const font64 = fs.readFileSync(path.join(ROOT, 'assets/fonts/Fredoka-latin.woff2')).toString('base64');
 fs.writeFileSync(path.join(ROOT, 'assets/css/fonts.css'), `/* Fredoka kept for game thumb art; Bricolage Grotesque + Plus Jakarta Sans load via <link> in the page head. */\n@font-face{font-family:'Fredoka';font-style:normal;font-weight:300 700;font-display:swap;src:url(data:font/woff2;base64,${font64}) format('woff2')}\n`);
@@ -147,7 +147,7 @@ function card(g, rank) {
 const gm = s => games.find(g => g.slug === s);
 
 /* ---------- homepage ---------- */
-const popular = ['solitaire', 'block-pop', 'sudoku', 'number-merge', 'four-in-a-row', 'stack-tower', 'brick-blitz', 'sky-hopper'].map(gm);
+const popular = ['daily-word', 'solitaire', 'bubble-pop', 'tile-match', 'block-pop', 'water-sort', 'sudoku', 'number-merge', 'four-in-a-row', 'brick-blitz'].map(gm);
 const fresh = games.filter(g => g.badge === 'New').reverse();
 const cats = ['All', ...Object.keys(CATS)];
 const catCount = c => c === 'All' ? games.length : catN(c);
@@ -155,7 +155,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, u
 const feat = popular[0];
 w('index.html', head({
   title: `${NAME} — Free Online Games, Play Instantly in Your Browser`,
-  desc: `Play ${games.length} free online games on ${NAME}: Solitaire, Sudoku, block puzzles, arcade and action games that run instantly in your browser on phone, tablet or PC. No downloads, no sign-up.`,
+  desc: `Play ${games.length} free online games on ${NAME}: a daily word game, Solitaire, Bubble Pop, Sudoku, tile match and water sort puzzles, arcade and action games that run instantly in your browser on phone, tablet or PC. No downloads, no sign-up.`,
   url: SITE + '/', image: SITE + '/assets/img/og/home.png',
   extra: `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n<script>window.TV_GAMES=${JSON.stringify(games.map(g => ({ s: g.slug, t: g.title, g: g.tagline, c: g.cat })))}</script>\n`
 }) + header('home') + `
@@ -199,7 +199,7 @@ ${Object.keys(CATS).filter(c => catN(c) >= 2).map(c => `<section class="sec"><di
 </section>
 
 <section class="seo-text"><h2>Free online games you can play right now</h2>
-<p>${NAME} is a growing collection of original HTML5 games: quick <a href="/arcade-games/">arcade games</a> like <a href="/games/sky-hopper/">Sky Hopper</a> and <a href="/games/brick-blitz/">Brick Blitz</a>, <a href="/puzzle-games/">puzzle games</a> like <a href="/games/sudoku/">Sudoku</a>, <a href="/games/block-pop/">Block Pop</a>, <a href="/games/mine-hunt/">Mine Hunt</a> and <a href="/games/number-merge/">Number Merge</a>, fast <a href="/action-games/">action games</a> like <a href="/games/neon-dash/">Neon Dash</a> and <a href="/games/orbit-blaster/">Orbit Blaster</a>, plus <a href="/classic-games/">classic games</a> like <a href="/games/solitaire/">Solitaire</a> and <a href="/games/four-in-a-row/">Four in a Row</a>. Every game is built for short, fun sessions: a coffee break, a commute, or a quick high-score battle with friends.</p>
+<p>${NAME} is a growing collection of original HTML5 games: quick <a href="/arcade-games/">arcade games</a> like <a href="/games/bubble-pop/">Bubble Pop</a>, <a href="/games/sky-hopper/">Sky Hopper</a> and <a href="/games/brick-blitz/">Brick Blitz</a>, <a href="/puzzle-games/">puzzle games</a> like <a href="/games/daily-word/">Daily Word</a>, <a href="/games/tile-match/">Tile Match</a>, <a href="/games/water-sort/">Water Sort</a>, <a href="/games/sudoku/">Sudoku</a>, <a href="/games/block-pop/">Block Pop</a>, <a href="/games/mine-hunt/">Mine Hunt</a> and <a href="/games/number-merge/">Number Merge</a>, fast <a href="/action-games/">action games</a> like <a href="/games/neon-dash/">Neon Dash</a> and <a href="/games/orbit-blaster/">Orbit Blaster</a>, plus <a href="/classic-games/">classic games</a> like <a href="/games/solitaire/">Solitaire</a> and <a href="/games/four-in-a-row/">Four in a Row</a>. Every game is built for short, fun sessions: a coffee break, a commute, or a quick high-score battle with friends.</p>
 <h2>Play on any device, even offline</h2>
 <p>All games are free and run instantly on iPhone, Android, tablets, Chromebooks and desktop browsers. Add ${NAME} to your home screen and games you've opened keep working without a connection. Your best scores are saved on your device.</p></section>
 </main>

@@ -228,4 +228,53 @@ art['four-in-a-row'] = () => { seed = 141;
 <path d="M${X + 4.5 * S} 46v10m-6-6 6 6 6-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
 ${sparkle(40, 60, 1.3, '#ffe066')}${sparkle(370, 230, 1.1, '#fff')}${sparkle(360, 60, 1, '#ffd43b')}`); };
 
+art['daily-word'] = () => { seed = 151;
+  const C = { 2: '#2fd27a', 1: '#ffc93d', 0: '#3a3660' };
+  const row = (y, w, st, rot = 0) => w.split('').map((ch, i) => `<g transform="translate(${92 + i * 46} ${y}) rotate(${rot})" filter="url(#sh)"><rect x="-20" y="-20" width="40" height="40" rx="8" fill="${st == null ? '#221d44' : C[st[i]]}" stroke="${st == null ? '#6b62b0' : 'none'}" stroke-width="2"/>${text(ch, 0, 11, 28, st && st[i] === 1 ? '#2a1d00' : '#fff', { anchor: 'middle' })}</g>`).join('');
+  return wrap(lg('bg', [[0, '#2a2266'], [1, '#0f0b2a']]), `<rect width="400" height="300" fill="url(#bg)"/>${stars(30, 400, 300, 300, ['#fff', '#c6ff3d'])}
+${row(70, 'CRANE', [0, 1, 0, 0, 2])}${row(122, 'SHORE', [0, 0, 1, 2, 2])}${row(174, 'ROUTE', [2, 2, 2, 2, 2])}
+${row(226, '     ', null)}
+${text('DAILY', 322, 268, 26, '#c6ff3d', { anchor: 'middle', stroke: '#14122a', sw: 6, rot: -8 })}
+${sparkle(355, 60, 1.4, '#ffe066')}${sparkle(40, 140, 1.1, '#fff')}${sparkle(360, 180, 1, '#2fd27a')}`); };
+
+art['tile-match'] = () => { seed = 161;
+  const T = ['#ffe3e0', '#fff6c9', '#efe2ff', '#e4f8d6', '#dcf4ff'];
+  const ico = [
+    '<circle r="11" fill="#e8384f"/><path d="M0-11c2-6 6-8 9-8" stroke="#5a3" stroke-width="3" fill="none"/>',
+    '<path d="M0-13l3.8 8 8.7 1.2-6.3 6 1.6 8.6L0 6.6-7.8 10.8l1.6-8.6-6.3-6 8.7-1.2z" fill="#ffb000"/>',
+    '<g fill="#8e44ad"><circle cx="-5" cy="-5" r="5"/><circle cx="5" cy="-5" r="5"/><circle cy="3" r="5"/><circle cx="-5" cy="3" r="5"/><circle cx="5" cy="3" r="5"/><circle cy="10" r="5"/></g>',
+    '<path d="M-12 4a12 12 0 0 1 24 0z" fill="#e8384f"/><circle cx="-4" cy="-2" r="2.5" fill="#fff"/><circle cx="5" cy="0" r="2" fill="#fff"/><rect x="-4" y="4" width="8" height="9" rx="3" fill="#f3e6dc"/>',
+    '<path d="M0-13l11 13-11 13-11-13z" fill="#3d9bff"/><path d="M0-13l5 13-5 13" fill="#9fd0ff"/>'];
+  const tile = (x, y, k, dim) => `<g transform="translate(${x} ${y})" filter="url(#sh)"><rect x="-24" y="-22" width="48" height="54" rx="9" fill="#7a5b3a"/><rect x="-24" y="-27" width="48" height="54" rx="9" fill="${T[k]}" stroke="#5a4128" stroke-width="1.5"/><g transform="translate(0 0)">${ico[k]}</g>${dim ? '<rect x="-24" y="-27" width="48" height="54" rx="9" fill="#0a1e19" opacity=".5"/>' : ''}</g>`;
+  let b = '';
+  [[110, 70, 2, 1], [160, 70, 3, 1], [210, 70, 4, 1], [260, 70, 0, 1], [135, 100, 1, 0], [185, 100, 0, 0], [235, 100, 2, 0], [110, 130, 4, 1], [285, 130, 3, 1], [160, 160, 3, 0], [210, 160, 1, 0], [260, 160, 4, 0]].forEach(t => b += tile(...t));
+  let tray = `<rect x="70" y="214" width="260" height="66" rx="14" fill="#000" opacity=".35"/>`;
+  [0, 0, 1, 1].forEach((k, i) => tray += tile(108 + i * 54, 250, k, 0));
+  return wrap(lg('bg', [[0, '#2b8a6e'], [1, '#0f3a31']]), `<rect width="400" height="300" fill="url(#bg)"/>${bokeh(8, ['#fff'], 14, 40, .07)}${b}${tray}
+${text('x3', 345, 70, 30, '#ffe066', { anchor: 'middle', stroke: '#14181c', sw: 6, rot: 10 })}${sparkle(40, 60, 1.3, '#ffe066')}${sparkle(360, 200, 1.1, '#fff')}`); };
+
+art['bubble-pop'] = () => { seed = 171;
+  const COL = ['#ff4d6d', '#ffc93d', '#2fd27a', '#3d9bff', '#b06bff'];
+  const bub = (x, y, c, r = 19) => `<g><circle cx="${x}" cy="${y}" r="${r}" fill="url(#b${c})"/><circle cx="${x - r * .35}" cy="${y - r * .4}" r="${r * .25}" fill="#fff" opacity=".8"/></g>`;
+  let defs = COL.map((c, i) => `<radialGradient id="b${i}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".7"/></radialGradient>`).join('');
+  let b = '';
+  const L = [[0, 0, 1, 1, 3, 3, 4, 4, 2, 2], [0, 1, 1, 3, 3, 4, 2, 2, 0], [2, 2, 0, 0, 4, 1, 1, 3, 3, 0], [4, 2, 0, 3, 1, 1, 0, 3]];
+  L.forEach((row, r) => row.forEach((c, i) => { b += bub(20 + i * 40 + (r % 2 ? 20 : 0) + (r === 3 ? 40 : 0), 20 + r * 34, c); }));
+  return wrap(lg('bg', [[0, '#2a3d9a'], [1, '#0b1030']]) + defs, `<rect width="400" height="300" fill="url(#bg)"/>${b}
+<g fill="#fff" opacity=".6"><circle cx="200" cy="246" r="3"/><circle cx="212" cy="222" r="3"/><circle cx="224" cy="198" r="3"/><circle cx="236" cy="174" r="3"/><circle cx="248" cy="150" r="3"/></g>
+<path d="M150 300a50 50 0 0 1 100 0z" fill="#2d3a85"/>${bub(200, 268, 1, 22)}
+${bub(266, 128, 3)}${bub(300, 170, 0, 14)}${bub(330, 150, 4, 10)}
+${text('POP!', 300, 236, 34, '#ffe066', { anchor: 'middle', stroke: '#ff4d6d', sw: 7, rot: -10 })}${sparkle(80, 200, 1.3, '#fff')}${sparkle(360, 250, 1, '#ffe066')}`); };
+
+art['water-sort'] = () => { seed = 181;
+  const P = ['#ff4d6d', '#3d9bff', '#2fd27a', '#ffc93d', '#b06bff'];
+  const tube = (x, y, cols, lift) => { const h = 150; y -= lift ? 22 : 0; let fill = cols.map((c, k) => `<rect x="${x}" y="${y + h - 6 - (k + 1) * 34}" width="44" height="35" fill="${P[c]}"/>`).join('');
+    const path = `M${x} ${y}V${y + h - 22}a22 22 0 0 0 44 0V${y}`;
+    return `<g filter="url(#sh)"><clipPath id="t${x}"><path d="${path}"/></clipPath><g clip-path="url(#t${x})"><rect x="${x}" y="${y}" width="44" height="${h}" fill="#fff" opacity=".08"/>${fill}<rect x="${x + 7}" y="${y + 8}" width="6" height="${h - 30}" fill="#fff" opacity=".22"/></g><path d="${path}" fill="none" stroke="${lift ? '#c6ff3d' : '#fff'}" stroke-opacity="${lift ? 1 : .6}" stroke-width="3"/><rect x="${x - 5}" y="${y - 6}" width="54" height="8" rx="4" fill="${lift ? '#c6ff3d' : '#fff'}" opacity="${lift ? 1 : .6}"/></g>`; };
+  return wrap(lg('bg', [[0, '#3a2a7a'], [1, '#0c0a20']]), `<rect width="400" height="300" fill="url(#bg)"/>${bokeh(8, ['#b06bff', '#3d9bff'], 12, 40, .15)}
+${tube(40, 110, [0, 1, 0, 2])}${tube(104, 110, [3, 3, 1, 1], true)}${tube(168, 110, [2, 2, 2])}${tube(232, 110, [4, 0, 3])}${tube(296, 110, [4, 4, 4, 4])}
+<path d="M126 82Q170 30 190 116" stroke="#3d9bff" stroke-width="8" fill="none" stroke-linecap="round"/>
+<path d="M308 84l7 7 13-14" stroke="#c6ff3d" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${text('SORT!', 330, 50, 28, '#ffe066', { anchor: 'middle', stroke: '#14122a', sw: 6, rot: 8 })}
+${sparkle(60, 60, 1.3, '#ffe066')}${sparkle(370, 250, 1, '#fff')}`); };
+
 module.exports = art;

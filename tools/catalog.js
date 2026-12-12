@@ -104,5 +104,33 @@ module.exports = [
     desc: 'Four in a Row is the classic connect-four strategy game against a computer opponent. Drop red discs into the grid and line up four across, down or diagonally before the AI lines up its yellow discs. Every win moves you to a tougher round where the AI thinks more moves ahead. How many rounds can you win in a row?',
     controls: ['Tap a column — drop a disc', '← → then Space — drop a disc', '1–7 keys — drop in that column'],
     tips: ['Grab the middle column early; it is part of the most lines.', 'Watch for the AI setting up two threats at once.', 'Build threats on rows the AI will be forced to fill under you.']
+  },
+  {
+    slug: 'daily-word', title: 'Daily Word', cat: 'Puzzle', badge: 'New', w: 420, h: 700,
+    tagline: 'Guess the hidden 5-letter word in six tries. New word every day.',
+    desc: 'Daily Word is a free word-guessing puzzle. You get six tries to find a hidden five-letter word. After each guess the tiles change color: green means the letter is in the right spot, gold means it is in the word but somewhere else. Everyone gets the same word each day, and once you solve it you can keep going with unlimited bonus words to build your score.',
+    controls: ['Type or tap letters — fill in a guess', 'Enter — submit', 'Backspace — delete a letter'],
+    tips: ['Start with a word that uses common letters like E, A, R, T and S.', 'Gold letters are in the word, so move them to a new spot next guess.', 'Use gray letters on the keyboard to rule words out quickly.']
+  },
+  {
+    slug: 'tile-match', title: 'Tile Match', cat: 'Puzzle', badge: 'New', w: 420, h: 720,
+    tagline: 'Tap tiles, match three of a kind, clear the stacked board.',
+    desc: 'Tile Match is a relaxing triple-matching puzzle with stacked tiles. Tap an uncovered tile to drop it into the tray at the bottom; three matching tiles in the tray clear away. Plan ahead, because if the seven-slot tray fills up the game ends. Each level adds more layers and more tile types, and Undo and Shuffle boosters help you out of tight spots.',
+    controls: ['Tap a tile — move it to the tray', 'Undo / Shuffle buttons — boosters'],
+    tips: ['Only take a tile when you can see where its two partners are.', 'Clear tiles that are covering many others first.', 'Save Shuffle for when the top layer has no pairs left.']
+  },
+  {
+    slug: 'bubble-pop', title: 'Bubble Pop', cat: 'Arcade', badge: 'Hot', w: 440, h: 720,
+    tagline: 'Aim, bounce and pop bubbles in groups of three or more.',
+    desc: 'Bubble Pop is a classic-style bubble shooter. Aim with your finger or mouse and release to fire. Hit a group of three or more bubbles of the same color to pop them, and any bubbles left hanging fall for bonus points. Bank shots off the walls to reach tricky spots. Miss too often and a new row pushes down; clear the whole board for a big bonus.',
+    controls: ['Drag / move — aim', 'Release / click — shoot', '← → then Space — aim and shoot', 'Tap the next bubble — swap colors'],
+    tips: ['Aim for bubbles that hold up big clusters to drop them all at once.', 'Bounce shots off the side walls to reach gaps.', 'Swap to the next bubble when the current color has no good spot.']
+  },
+  {
+    slug: 'water-sort', title: 'Water Sort', cat: 'Puzzle', badge: 'New', w: 420, h: 700,
+    tagline: 'Pour colored water between tubes until every color is sorted.',
+    desc: 'Water Sort is a calm color-sorting puzzle. Tap a tube, then tap another to pour. You can only pour onto the same color or into an empty tube, and each tube holds four layers. Sort every color into its own tube to finish the level. Levels add more colors as you go, and Undo gets you out of a dead end.',
+    controls: ['Tap a tube — pick it up', 'Tap another tube — pour', 'Undo / Restart buttons'],
+    tips: ['Keep at least one tube empty for as long as you can.', 'Finish one color at a time rather than spreading them out.', 'If you get stuck, undo a few moves instead of restarting.']
   }
 ];

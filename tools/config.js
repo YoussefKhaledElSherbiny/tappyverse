@@ -3,7 +3,7 @@
 module.exports = {
   // The site's public address, used for canonical links, the sitemap, share cards and embed codes.
   // Switch to 'https://tappyverse.me' once you own the domain (and add the CNAME file, see README).
-  siteUrl: 'https://youssefkhaledelsherbiny.github.io/tappyverse',
+  siteUrl: 'https://tappyverse.me',
 
   // Google AdSense publisher ID, e.g. 'ca-pub-1234567890123456'.
   // Setting it adds the AdSense script to every page, turns on H5 Games Ads

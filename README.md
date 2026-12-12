@@ -40,30 +40,30 @@ node tools/make-og.js        # after adding a game (share image)
 ```
 
 ## Deploy on GitHub Pages (free)
-1. Create a public repo `tappyverse` on GitHub (account `yoyokhaled199`) and push this folder to `main`:
+1. Create a public repo `tappyverse` on GitHub (account `YoussefKhaledElSherbiny`) and push this folder to `main`:
    ```
-   git remote add origin https://github.com/yoyokhaled199/tappyverse.git
+   git remote add origin https://github.com/YoussefKhaledElSherbiny/tappyverse.git
    git push -u origin main
    ```
    (or with GitHub CLI: `gh repo create tappyverse --public --source=. --push`)
 2. Repo → **Settings → Pages** → Source: *Deploy from a branch* → Branch `main`, folder `/ (root)` → Save.
-   CLI alternative: `gh api -X POST repos/yoyokhaled199/tappyverse/pages -f "source[branch]=main" -f "source[path]=/"`
-3. The site appears at `https://yoyokhaled199.github.io/tappyverse/` (all links are relative, so it works there too).
+   CLI alternative: `gh api -X POST repos/YoussefKhaledElSherbiny/tappyverse/pages -f "source[branch]=main" -f "source[path]=/"`
+3. The site appears at `https://YoussefKhaledElSherbiny.github.io/tappyverse/` (all links are relative, so it works there too).
 
 ### Connect tappyverse.me
-There is no `CNAME` file yet (add it only once the domain is yours: `echo tappyverse.me > CNAME`, commit, push). At the domain's DNS (Namecheap → Domain List → Manage → Advanced DNS) add:
+The `CNAME` file is in place and `siteUrl` in `tools/config.js` is set to https://tappyverse.me. At the domain's DNS (Namecheap → Domain List → Manage → Advanced DNS) add:
 | Type | Host | Value |
 |---|---|---|
 | A | @ | 185.199.108.153 |
 | A | @ | 185.199.109.153 |
 | A | @ | 185.199.110.153 |
 | A | @ | 185.199.111.153 |
-| CNAME | www | yoyokhaled199.github.io. |
+| CNAME | www | YoussefKhaledElSherbiny.github.io. |
 
 Then in **Settings → Pages** enter `tappyverse.me` as the custom domain and tick **Enforce HTTPS** once the certificate is ready (can take up to an hour).
 
 ## Turning on revenue (one file: `tools/config.js`)
-The site already has About, Contact and Privacy pages, 12 games and real text content, which AdSense review looks for.
+The site already has About, Contact and Privacy pages, 18 games and real text content, which AdSense review looks for.
 1. Deploy the site on tappyverse.me, then sign up at https://adsense.google.com and add the site. You get a publisher ID like `ca-pub-1234567890123456`.
 2. Put it in `tools/config.js` as `adsenseClient`, run `node tools/build.js`, then commit and push. That one step:
    - adds the AdSense script to every page (this also handles site verification),

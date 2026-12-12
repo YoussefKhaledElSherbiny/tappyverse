@@ -1,2 +1,2 @@
-# ads.txt for youssefkhaledelsherbiny.github.io/tappyverse
+# ads.txt for tappyverse.me
 # Set adsenseClient in tools/config.js and run node tools/build.js; this file is then written for you.
