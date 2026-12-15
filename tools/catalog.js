@@ -210,5 +210,61 @@ module.exports = [
     ],
     tips: ['Start with the smallest region: its star has only a few possible squares.', 'If a region sits entirely inside one row or column, that row or column has no star outside the region, so dot the rest of it.', 'Every square touching a star can be dotted straight away.', 'When two regions fit inside the same two rows, those two rows are used up, so dot every other square in them.'],
     faq: [['Does every puzzle have one answer?', 'Yes. Each grid is checked by a solver before it is shown, and only grids with exactly one solution are used.'], ['Is the daily puzzle the same for everyone?', 'Yes. The daily grid is the same for every player and changes at midnight. Practice grids are random.'], ['What do the dots do?', 'Dots are notes for squares you have ruled out. They are never required, but they make the logic much easier to follow.']]
+  },
+  {
+    slug: 'glow-grid', title: 'Glow Grid', cat: 'Puzzle', acc: '#4338ca', badge: 'New daily',
+    kw: 'light up puzzle, lights puzzle game, flip tiles puzzle, daily light puzzle, glow grid game',
+    tagline: 'Tap a tile to flip it and its neighbours. Light up the whole board in as few taps as you can.',
+    desc: 'Glow Grid is a quick daily switching puzzle. Every tap flips the tile you touch and the tiles directly above, below, left and right of it: dark tiles light up and lit tiles go dark. Your goal is to light the whole board. Par is the smallest number of taps that solves the board, worked out exactly by the game, so matching it means you found a perfect solution. Everyone gets the same 5 by 5 board each day, and practice boards come in 4 by 4, 5 by 5 and 6 by 6.',
+    how: [
+      'Tap a tile to flip it and the up to four tiles that touch its sides.',
+      'Light up every tile on the board to win.',
+      'Finish in par taps for three stars. Par is the true minimum for that board.',
+      'Undo takes back a tap. A hint outlines one tile that belongs to a shortest solution from where you are now.'
+    ],
+    tips: ['Tapping the same tile twice cancels out, so a shortest solution never taps any tile more than once.', 'The order of taps does not matter, only which tiles you tap.', 'Work row by row: fix the top row by tapping tiles in the row below it, then repeat downwards. Whatever is left in the bottom row tells you which top-row tiles to tap first.', 'Corners affect only three tiles and edges four, so they are good for small fixes.'],
+    faq: [['Is par really the minimum?', 'Yes. The game solves each board exactly and par is the smallest number of taps that lights every tile.'], ['Is the daily board the same for everyone?', 'Yes. The daily board is the same for every player and changes at midnight. Practice boards are random.'], ['Does the order of taps matter?', 'No. Each tap flips the same tiles whenever you make it, so only the set of tiles you tap counts.']]
+  },
+  {
+    slug: 'tile-shift', title: 'Tile Shift', cat: 'Puzzle', acc: '#0f766e', badge: 'New daily',
+    kw: 'sliding puzzle, 8 puzzle, slide puzzle online, number sliding puzzle, daily sliding puzzle, tile shift game',
+    tagline: 'Slide the numbered tiles into order from 1 to 8 in as few moves as you can.',
+    desc: 'Tile Shift is a daily sliding puzzle on a 3 by 3 board. Eight numbered tiles and one gap: tap a tile next to the gap to slide it in, and keep going until the numbers read 1 to 8 in order with the gap in the bottom right corner. Par is the fewest slides that can solve the board, worked out exactly by the game, so matching it means a perfect solve. Everyone gets the same board each day, and practice boards come in easy, medium and hard.',
+    how: [
+      'Tap any tile next to the empty space to slide it into the gap.',
+      'Put the tiles in order: 1 2 3 on the top row, 4 5 6 in the middle, 7 8 on the bottom with the gap in the corner.',
+      'Finish in par slides for three stars. Par is the true minimum for that board.',
+      'Undo takes back a slide. A hint outlines a tile that moves you one step closer along a shortest solution.'
+    ],
+    tips: ['Solve the top row first, then the left column, and the last four tiles fall into place with a little rotating.', 'Tiles that are already in their home spot turn green, so you can see your progress at a glance.', 'Moving a tile back and forth wastes two slides. Plan a few moves ahead before tapping.', 'The line under the board shows the fewest slides still needed, so you can tell if a move took you closer or further away.'],
+    faq: [['Is par really the minimum?', 'Yes. The game knows the exact shortest solution for every one of the 181,440 possible boards, and par is that number for today\'s board.'], ['Is the daily board the same for everyone?', 'Yes. The daily board is the same for every player and changes at midnight. Practice boards are random at the level you choose.'], ['Can every board be solved?', 'Every board the game gives you can be solved. The hardest possible 3 by 3 board needs 31 slides.']]
+  },
+  {
+    slug: 'tube-sort', title: 'Tube Sort', cat: 'Puzzle', acc: '#7c3aed', badge: 'New daily',
+    kw: 'ball sort puzzle, color sort game, sort balls in tubes, water sort puzzle, daily sorting puzzle, tube sort game',
+    tagline: 'Pour coloured balls between tubes until every tube holds a single colour, in as few moves as you can.',
+    desc: 'Tube Sort is a calm daily sorting puzzle. Coloured balls are mixed across several tubes, with two empty tubes to work with. Tap a tube to lift its top balls and tap another to pour them in: balls can only land on an empty tube or on the same colour, and each tube holds four. Sort every colour into its own tube to win. Par is the fewest pours that can solve the board, worked out exactly by the game, so matching it means a perfect solve. Everyone gets the same board each day, and practice boards come in four levels from 4 to 7 colours.',
+    how: [
+      'Tap a tube to pick up its top ball, together with any balls of the same colour right under it.',
+      'Tap another tube to pour. Balls can go into an empty tube or onto a ball of the same colour, and a tube holds four balls.',
+      'Fill every tube with a single colour to win. Finish in par pours for three stars.',
+      'Undo takes back a pour. A hint lifts a tube and lights up where to pour, following a shortest solution.'
+    ],
+    tips: ['Keep at least one tube empty as long as you can: it is your most valuable space.', 'Before pouring, check where the balls underneath will go next, so a move does not bury a colour you need.', 'Pouring several same-coloured balls at once counts as one move, so group colours on top of each other.', 'The line under the board shows the fewest moves still needed, and warns you if a move has made the board impossible, so you know when to undo.'],
+    faq: [['Is par really the minimum?', 'Yes. The game searches every possible sequence of pours and par is the length of the shortest one.'], ['Is every board solvable?', 'Yes. The game only gives you boards it has solved itself. If you get stuck, undo: the game tells you when no solution is left from your current position.'], ['Is the daily board the same for everyone?', 'Yes. The daily board has six colours, is the same for every player and changes at midnight. Practice boards are random.']]
+  },
+  {
+    slug: 'sun-moon', title: 'Sun & Moon', cat: 'Puzzle', acc: '#d97706', badge: 'New daily',
+    kw: 'binary puzzle, takuzu, binairo, sun and moon puzzle, logic grid puzzle, daily logic puzzle, 0h h1 style puzzle',
+    tagline: 'Fill the grid with suns and moons: no three alike in a line, and the same number of each in every row and column.',
+    desc: 'Sun & Moon is a daily logic puzzle in the binary puzzle family. Each square holds a sun or a moon. Two rules decide everything: no more than two of the same may sit next to each other in a row or column, and every row and column holds as many suns as moons. Every puzzle has exactly one solution and can be solved by reasoning alone, with no guessing. The daily grid is 6 by 6, or 8 by 8 every third day, and practice grids come in 6 by 6, 8 by 8 and 10 by 10.',
+    how: [
+      'Tap an empty square once for a sun, twice for a moon and a third time to clear it. Outlined squares are fixed clues.',
+      'Never place three suns or three moons side by side in a row or column.',
+      'Every row and every column must end with as many suns as moons.',
+      'Squares that break a rule are outlined in red. A hint reveals one correct square, or corrects a wrong one first.'
+    ],
+    tips: ['Two alike side by side are always closed in by the opposite at both ends.', 'A gap between two alike, such as sun, empty, sun, must be the opposite.', 'Once a line has its full share of suns, every empty square left in it is a moon, and the other way round.', 'When stuck, imagine a sun in a square and follow the rules: if a line breaks, that square must be a moon.'],
+    faq: [['Does every puzzle have one solution?', 'Yes. Each grid is checked to have exactly one solution, and it can be reached by logic without guessing.'], ['Is the daily puzzle the same for everyone?', 'Yes. The daily grid is the same for every player and changes at midnight. Practice grids are random.'], ['How are stars given?', 'Solve without hints for three stars, with one hint for two, and with more for one. Your time is shown too.']]
   }
 ];

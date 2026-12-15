@@ -94,6 +94,28 @@ module.exports = {
     }
     return wrap(bg('#fff6e6', '#f3dcb4') + `<g filter="url(#sh)"><rect x="${x0 - 5}" y="${y0 - 5}" width="${6 * c + 10}" height="${6 * c + 10}" rx="12" fill="#2a2f45"/></g>` + g);
   },
+  'sun-moon': () => {
+    const L = [[0,1,1,0,1,0],[1,0,0,1,0,1],[0,1,0,1,1,0],[1,0,1,0,0,1],[0,0,1,1,0,1],[1,1,0,0,1,0]], c = 40, x0 = 80, y0 = 30; let g = '';
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { const x = x0 + j * c, y = y0 + i * c, sun = !L[i][j]; g += `<rect x="${x + 3}" y="${y + 3}" width="${c - 6}" height="${c - 6}" rx="8" fill="${sun ? '#ffb627' : '#5b6cf0'}"/>` + (sun ? `<circle cx="${x + c / 2}" cy="${y + c / 2}" r="8" fill="#fff3c4"/>` : `<circle cx="${x + c / 2}" cy="${y + c / 2}" r="9" fill="#e9ecff"/><circle cx="${x + c / 2 + 5}" cy="${y + c / 2 - 3}" r="8" fill="#5b6cf0"/>`); }
+    return wrap(bg('#fff4e0', '#f2d7a8') + `<g filter="url(#sh)"><rect x="${x0 - 8}" y="${y0 - 8}" width="${6 * c + 16}" height="${6 * c + 16}" rx="16" fill="#24304f"/></g>` + g);
+  },
+  'tube-sort': () => {
+    const C = ['#e5484d', '#3b82f6', '#22c55e', '#f5b301'], T = [[0, 1, 0, 2], [1, 1, 3, 2], [3, 0, 2, 3], [], [0, 2, 3, 1]], w = 50, gap = 22, x0 = 200 - (T.length * w + (T.length - 1) * gap) / 2, yb = 250; let g = '';
+    T.forEach((t, i) => { const x = x0 + i * (w + gap); g += `<path d="M${x} ${yb - 190}v175a${w / 2} ${w / 2} 0 0 0 ${w} 0v-175" fill="#ffffffaa" stroke="#9aa6c7" stroke-width="4"/>`;
+      t.forEach((c, k) => { g += `<circle cx="${x + w / 2}" cy="${yb - 18 - k * 44}" r="19" fill="${C[c]}"/>`; }); });
+    return wrap(bg('#f1ecff', '#d9ccfb') + g);
+  },
+  'tile-shift': () => {
+    const P = [1, 2, 3, 4, 0, 6, 7, 5, 8], c = 74, x0 = 89, y0 = 39; let g = '';
+    P.forEach((v, i) => { if (!v) return; const x = x0 + (i % 3) * c, y = y0 + Math.floor(i / 3) * c, home = v === i + 1;
+      g += `<rect x="${x + 4}" y="${y + 4}" width="${c - 8}" height="${c - 8}" rx="12" fill="${home ? '#5eead4' : '#f4efe3'}"/><text x="${x + c / 2}" y="${y + c / 2 + 12}" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="32" fill="#0f3d3e">${v}</text>`; });
+    return wrap(bg('#e6fbf6', '#b7ece0') + `<g filter="url(#sh)"><rect x="${x0 - 8}" y="${y0 - 8}" width="${3 * c + 16}" height="${3 * c + 16}" rx="16" fill="#0f3d3e"/></g>` + g);
+  },
+  'glow-grid': () => {
+    const L = [[1,1,0,1,1],[1,0,0,0,1],[0,0,1,0,0],[1,0,0,0,1],[1,1,0,1,1]], c = 46, x0 = 92, y0 = 32; let g = '';
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) g += `<rect x="${x0 + j * c + 3}" y="${y0 + i * c + 3}" width="${c - 6}" height="${c - 6}" rx="8" fill="${L[i][j] ? '#ffd84d' : '#2d2856'}"/>`;
+    return wrap(bg('#ecebff', '#cfcaf7') + `<g filter="url(#sh)"><rect x="${x0 - 8}" y="${y0 - 8}" width="${5 * c + 16}" height="${5 * c + 16}" rx="16" fill="#1b1838"/></g>` + g);
+  },
   'paint-spill': () => {
     const C = ['#e5484d', '#ff9f1a', '#ffd23f', '#2fbf71', '#3b82f6', '#9b5de5'];
     let g = '', r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;

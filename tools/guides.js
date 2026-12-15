@@ -161,5 +161,41 @@ module.exports = {
       { h: 'A good order to work in', p: [`Start with the smallest region and the corners, dot every square you can rule out, then look for regions trapped in one or two rows or columns. Placing each star usually unlocks the next. If you get stuck, a hint either removes a wrong star or reveals a correct one.`] },
       { h: 'The daily puzzle', p: [`The daily grid is 6 by 6, the same for every player, and changes at midnight. Your time, hints and streak are saved on your device, and you can share your result without giving the answer away. Practice grids come in 5 by 5, 6 by 6 and 8 by 8; press Size to switch.`] }
     ]
+  },
+  'tube-sort': {
+    name: 'Tube Sort',
+    intro: `Tube Sort is our daily colour sorting puzzle: mixed balls, a few tubes and two empty ones to work with. Pour balls between tubes until each tube holds a single colour. This guide covers the rules, a reliable strategy and how par works.`,
+    sections: [
+      { h: 'The rules', p: [`Tap a tube to lift its top ball, along with any balls of the same colour directly beneath it. Tap another tube to pour. Balls can only go into an empty tube or onto a ball of the same colour, and each tube holds four balls. If only part of a group fits, the rest stays behind.`, `You win when every tube is either empty or holds four balls of one colour. Each pour counts as one move, however many balls it moves.`] },
+      { h: 'A strategy that works', ol: [`Look for colours that are already near the top of several tubes and stack them together first.`, `Use an empty tube to collect one colour completely, rather than as a parking space for mixed balls.`, `Before each pour, ask what the newly exposed ball can do next. A good pour uncovers a ball that has somewhere to go.`, `If the line under the board says no solution is left, undo until it shows a number again.`] },
+      { h: 'Par and stars', p: [`Par is the fewest pours that solve the board. The game finds it by searching every possible sequence of moves, so three stars means a perfect solve. The daily board has six colours and changes at midnight.`, `Practice comes in four levels: Easy (4 colours), Medium (5), Hard (6) and Expert (7). A hint lifts the tube to pour from and lights up the tube to pour into, following a shortest solution from where you are.`] }
+    ]
+  },
+  'tile-shift': {
+    name: 'Tile Shift',
+    intro: `Tile Shift is our daily sliding puzzle: eight numbered tiles and one gap on a 3 by 3 board. Slide tiles into the gap until they read 1 to 8 in order. This guide explains the rules, a step-by-step method that solves any board, and how par is set.`,
+    sections: [
+      { h: 'How sliding works', p: [`Only a tile that touches the gap on its side can move, and tapping it slides it into the gap. The gap then sits where the tile was. Every slide counts as one move, and undo takes it back.`, `The finished board has 1 2 3 on the top row, 4 5 6 in the middle and 7 8 on the bottom, with the gap in the bottom right corner. A tile in its home spot turns green.`] },
+      { h: 'A method that solves any board', ol: [`Bring 1 to the top left corner, then 2 next to it.`, `Getting 3 into the top right corner without disturbing 1 and 2 is the classic tricky step: park 3 directly below the corner, move the gap around, then slide 2 and 3 in together, like turning a key.`, `With the top row done, never touch it again. Place 4 and 7 in the left column the same way: put 7 to the right of the corner first, then rotate 4 and 7 into place.`, `The last four squares (5, 6, 8 and the gap) form a small 2 by 2 loop. Rotate them around the loop until everything lines up.`] },
+      { h: 'Par and stars', p: [`Par is the true minimum number of slides for that board. The game works out the shortest solution for every one of the 181,440 possible boards, so a three-star result is a perfect solve. The line under the board always shows how many slides are still needed at best, so you can tell straight away if a move helped.`, `The daily board is medium or hard, the same for everyone, and changes at midnight. Practice boards come in easy (8 to 13 slides), medium (14 to 19) and hard (20 to 26); press the level button to switch. A hint outlines a tile that takes you one step along a shortest path.`] }
+    ]
+  },
+  'glow-grid': {
+    name: 'Glow Grid',
+    intro: `Glow Grid is our daily light-switching puzzle. Each tap flips a tile and the tiles touching its sides, and the goal is to light up the whole board in as few taps as possible. This guide explains how taps work, a method that solves any board, and how par is set.`,
+    sections: [
+      { h: 'How a tap works', p: [`Tapping a tile flips it and the tiles directly above, below, left and right of it. A dark tile becomes lit and a lit tile becomes dark. Corner taps affect three tiles, edge taps four and middle taps five.`, `Two facts make the puzzle much simpler. Tapping a tile twice undoes it, so a shortest solution never taps the same tile twice. And the order of taps never matters, only which tiles you tap.`] },
+      { h: 'A method that solves any board', ol: [`Look at the top row. For every dark tile in it, tap the tile directly below. This lights the top row without disturbing it again.`, `Move down one row and repeat: for every dark tile in that row, tap the tile below it. Carry on until you reach the bottom row.`, `If the bottom row is fully lit, you are done. If not, the pattern left in the bottom row tells you which tiles to tap in the top row before starting again; trying the top-row tiles one at a time and repeating the sweep quickly shows which combination works.`, `This "chasing" method always finds a solution, but not always the shortest one, so use it to learn the board and then look for a quicker route.`] },
+      { h: 'Par and stars', p: [`Par is the true minimum number of taps for that board. The game works it out exactly by treating each tile as a switch and solving every possibility, so a three-star result is a perfect solution. Hints outline one tile that belongs to a shortest solution from your current position.`, `The daily board is 5 by 5, the same for everyone, and changes at midnight. Practice boards come in 4 by 4, 5 by 5 and 6 by 6; press Size to switch.`] }
+    ]
+  },
+  'sun-moon': {
+    name: 'Sun & Moon',
+    intro: `Sun & Moon is our daily binary logic puzzle. Every square takes a sun or a moon, and two simple rules are enough to fill the whole grid without guessing. This guide explains the rules, the four deductions that solve almost every grid and how the daily puzzle works.`,
+    sections: [
+      { h: 'The rules', p: [`Fill every empty square with a sun or a moon. In any row or column, no more than two of the same may sit side by side, so three suns or three moons in a line are not allowed. And every row and column must end with as many suns as moons: three of each on a 6 by 6 grid, four of each on 8 by 8.`, `The outlined squares are fixed clues and cannot be changed. Tap an empty square once for a sun, twice for a moon and a third time to clear it. If a square breaks a rule it is outlined in red, so mistakes are easy to spot.`] },
+      { h: 'Deductions that solve most grids', ol: [`Pairs: two alike side by side must have the opposite on both ends. Sun, sun means a moon before and after them.`, `Gaps: one empty square between two alike must be the opposite. Moon, empty, moon makes the middle a sun.`, `Full lines: when a row or column already holds its share of suns, every other empty square in it is a moon, and the same for moons.`, `What if: when nothing else works, imagine a sun in a square and follow the first three rules. If a line ends up with three alike or too many of one kind, the square must be a moon.`] },
+      { h: 'The daily puzzle and stars', p: [`The daily grid is 6 by 6 on most days and 8 by 8 every third day. It is the same for every player and changes at midnight. Each puzzle is checked to have exactly one solution that logic alone can reach.`, `Solve without hints for three stars, with one hint for two, and with more for one. A hint reveals one correct square, and if you have a wrong square on the board it corrects that first. Practice grids come in 6 by 6, 8 by 8 and 10 by 10.`] }
+    ]
   }
 };
