@@ -29,5 +29,9 @@
   var dd = document.querySelector('[data-dday]');
   if (dd) try { dd.textContent = new Date().toLocaleDateString(AR ? 'ar' : undefined, { weekday: 'long', month: 'long', day: 'numeric' }); } catch (e) {}
 
+  // Today's puzzle number on the home daily cards, using the same day count as the games (local midnight).
+  var dnum = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+  [].forEach.call(document.querySelectorAll('[data-off]'), function (el) { el.textContent += ' · #' + (dnum - +el.getAttribute('data-off')); });
+
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register(root + 'sw.js').catch(function () {});
 })();
