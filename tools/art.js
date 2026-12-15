@@ -85,6 +85,15 @@ module.exports = {
     }
     return wrap(bg('#e8f3fb', '#c4dcef') + `<g filter="url(#sh)"><rect x="${x0 - 6}" y="${y0 - 6}" width="${5 * c + 12}" height="${5 * c + 12}" rx="14" fill="#1d2b3a"/></g>` + g);
   },
+  'star-grid': () => {
+    const R = [[2,2,2,2,1,0],[2,2,1,1,1,0],[2,2,2,1,3,0],[4,2,2,2,3,3],[4,2,5,5,5,5],[5,5,5,5,5,5]], S = [5,3,1,4,0,2];
+    const C = ['#ffd6d6','#ffe6bf','#fff3b0','#d6f5d0','#cdeefa','#d9dcff'], c = 38, x0 = 86, y0 = 36; let g = '';
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) {
+      g += `<rect x="${x0 + j * c}" y="${y0 + i * c}" width="${c}" height="${c}" fill="${C[R[i][j]]}" stroke="#2a2f45" stroke-opacity=".2"/>`;
+      if (S[i] === j) g += `<text x="${x0 + j * c + c / 2}" y="${y0 + i * c + c * .72}" text-anchor="middle" font-size="26" font-weight="700" fill="#e0a100">★</text>`;
+    }
+    return wrap(bg('#fff6e6', '#f3dcb4') + `<g filter="url(#sh)"><rect x="${x0 - 5}" y="${y0 - 5}" width="${6 * c + 10}" height="${6 * c + 10}" rx="12" fill="#2a2f45"/></g>` + g);
+  },
   'paint-spill': () => {
     const C = ['#e5484d', '#ff9f1a', '#ffd23f', '#2fbf71', '#3b82f6', '#9b5de5'];
     let g = '', r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;

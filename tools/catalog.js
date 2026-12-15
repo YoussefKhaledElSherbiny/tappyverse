@@ -195,5 +195,20 @@ module.exports = [
     ],
     tips: ['Start at the edges and corners: a pipe there has fewer ways to face, often only one.', 'End pieces (dead ends) never point at each other, or the water would be trapped in two tiles.', 'A straight pipe on an edge must run along it, not into it.', 'Stuck? A hint turns one wrong tile into its place.'],
     faq: [['How is par set?', 'Par is the number of turns needed to rotate every tile from its starting position to the board it was built from. Turning a tile the other way with right-click counts as one turn, so you can sometimes beat par.'], ['Is it the same board for everyone?', 'Yes. The daily board is the same for every player and changes at midnight. Practice boards are random.'], ['Does every board have a solution?', 'Yes. Each board starts as a complete pipe network with every tile connected, and the tiles are then turned at random.']]
+  },
+  {
+    slug: 'star-grid', title: 'Star Grid', cat: 'Puzzle', acc: '#b45309', badge: 'New daily',
+    kw: 'star puzzle, star battle style puzzle, daily logic puzzle, star grid game, place the stars puzzle',
+    tagline: 'Place one star in every row, column and coloured region, with no two stars touching. A new grid every day.',
+    desc: 'Star Grid is a short daily logic puzzle. The board is split into coloured regions, and your job is to place exactly one star in every row, every column and every region. Stars may never touch, not even at a corner. Every puzzle is checked by a solver before you see it, so it has exactly one answer and can be finished by reasoning alone, with no guessing. Everyone gets the same 6 by 6 grid each day, and practice grids come in 5 by 5, 6 by 6 and 8 by 8.',
+    how: [
+      'Each row, each column and each coloured region needs exactly one star.',
+      'Stars may not touch each other, including diagonally.',
+      'Tap a square once to mark it with a dot (no star here), and tap again to place a star. A third tap clears it. On a computer, right-click places or removes a star directly.',
+      'Stars that break a rule turn red, so mistakes are easy to spot.',
+      'The puzzle is solved the moment every star is in place. Undo takes back a move, and a hint fixes or reveals one star.'
+    ],
+    tips: ['Start with the smallest region: its star has only a few possible squares.', 'If a region sits entirely inside one row or column, that row or column has no star outside the region, so dot the rest of it.', 'Every square touching a star can be dotted straight away.', 'When two regions fit inside the same two rows, those two rows are used up, so dot every other square in them.'],
+    faq: [['Does every puzzle have one answer?', 'Yes. Each grid is checked by a solver before it is shown, and only grids with exactly one solution are used.'], ['Is the daily puzzle the same for everyone?', 'Yes. The daily grid is the same for every player and changes at midnight. Practice grids are random.'], ['What do the dots do?', 'Dots are notes for squares you have ruled out. They are never required, but they make the logic much easier to follow.']]
   }
 ];
