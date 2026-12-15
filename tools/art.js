@@ -66,6 +66,13 @@ module.exports = {
     return wrap(bg('#fff1e6', '#ffd0ad') + '<g filter="url(#sh)"><rect x="130" y="36" width="140" height="104" rx="22" fill="#1b1f2e"/></g><text x="200" y="64" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="13" letter-spacing="2" fill="#ffb38a">TARGET</text><text x="200" y="124" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="56" fill="#fff">24</text>' +
       t(48, 8) + t(130, 3) + t(212, 6) + t(294, 2) + '<g font-family="Arial,sans-serif" font-weight="800" font-size="26" fill="#c2410c" text-anchor="middle"><text x="70" y="282">+</text><text x="150" y="282">−</text><text x="250" y="282">×</text><text x="330" y="282">÷</text></g>');
   },
+  'paint-spill': () => {
+    const C = ['#e5484d', '#ff9f1a', '#ffd23f', '#2fbf71', '#3b82f6', '#9b5de5'];
+    let g = '', r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    const n = 8, c = 26, x0 = 96, y0 = 30;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const own = i + j < 6 - (i * j) % 3; g += `<rect x="${x0 + j * c}" y="${y0 + i * c}" width="${c}" height="${c}" fill="${own ? C[5] : C[Math.floor(rnd() * 5)]}"/>`; }
+    return wrap(bg('#f5f0ff', '#dccdfa') + `<g filter="url(#sh)"><rect x="${x0 - 6}" y="${y0 - 6}" width="${n * c + 12}" height="${n * c + 12}" rx="14" fill="#fff"/></g>` + g + C.map((k, i) => `<circle cx="${100 + i * 40}" cy="270" r="11" stroke="#fff" stroke-width="3" fill="${k}"/>`).join(''));
+  },
   chess: () => {
     let g = '', c = 44, x0 = 24, y0 = -40;
     for (let i = 0; i < 8; i++) for (let j = 0; j < 9; j++) g += `<rect x="${x0 + j * c}" y="${y0 + i * c}" width="${c}" height="${c}" fill="${(i + j) % 2 ? '#b98a5e' : '#eedfc4'}"/>`;

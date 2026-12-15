@@ -150,5 +150,20 @@ module.exports = [
     ],
     tips: ['Work backwards: if the target is 24, look for ways to make 4 and 6, 3 and 8, or 2 and 12.', 'Multiplication gets big numbers fast; subtraction and division bring them back.', 'Two equal numbers divide to 1, which is handy for multiplying something unchanged.', 'Stuck? A hint shows the next step of a working solution.'],
     faq: [['Does every round have a solution?', 'Yes. Every round is checked by a solver before it is used.'], ['Can I use the numbers in any order?', 'Yes. Combine any two numbers at a time, in any order.'], ['Is it the same puzzle for everyone?', 'The daily challenge is the same for every player. Practice rounds are random.']]
+  },
+  {
+    slug: 'paint-spill', title: 'Paint Spill', cat: 'Puzzle', acc: '#7c3aed', badge: 'New daily',
+    kw: 'flood fill game, color flood puzzle, daily color puzzle, paint puzzle, flood it style game',
+    tagline: 'Grow a spill of paint from the corner until the whole board is one colour. Beat the daily par.',
+    desc: 'Paint Spill is a quick daily colour puzzle. The board is a 12 by 12 grid of six colours, and your spill starts in the top-left corner. Each move recolours the whole spill, and it soaks up every touching square of the colour you pick. Fill the entire board in as few moves as you can. Everyone gets the same board each day, with a par set by a computer player, so you can compare scores with friends.',
+    how: [
+      'Your spill is the patch of colour joined to the top-left corner.',
+      'Tap a colour button below the board, or tap any square on the board to pick its colour.',
+      'The spill turns that colour and swallows every touching square of the same colour.',
+      'Keep going until the whole board is one colour. Fewer moves is better.',
+      'Match or beat par for three stars. Undo takes back a move; Reset starts the board again.'
+    ],
+    tips: ['Look past the next move: pick the colour that opens up the biggest patches behind it, not just the most squares right now.', 'Head for the far corner early. Spreading across the middle of the board leaves more colours touching your edge.', 'A colour that has disappeared from the board is never worth picking again.', 'Stuck? A hint lights up the colour the computer player would choose.'],
+    faq: [['How is par set?', 'A computer player looks two moves ahead and picks the colour that grows the spill most. Its move count is par. Good players can often beat it.'], ['Is it the same board for everyone?', 'Yes. The daily board is the same for every player and changes at midnight. Practice boards are random.'], ['Can I play on my phone?', 'Yes. Paint Spill works in any modern browser on phones, tablets and computers, and the number keys 1 to 6 pick colours on a keyboard.']]
   }
 ];

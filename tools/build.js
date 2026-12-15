@@ -9,6 +9,7 @@ const NAME = 'Tappyverse';
 const EMAIL = 'youssefsherbiny199@gmail.com';
 const games = require('./catalog.js');
 const AR = require('./catalog-ar.js');
+const GUIDES = require('./guides.js'), GUIDES_AR = require('./guides-ar.js');
 const CLIENT = (CFG.adsenseClient || '').trim();
 const BUILD = Date.now().toString(36);
 const year = new Date().getFullYear(), updated = new Date().toISOString().slice(0, 10);
@@ -57,7 +58,10 @@ const ic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 
 /* ---------- shared page parts ---------- */
 const hreflang = alt => alt ? `<link rel="alternate" hreflang="en" href="${SITE}${alt}">\n<link rel="alternate" hreflang="ar" href="${SITE}/ar${alt}">\n<link rel="alternate" hreflang="x-default" href="${SITE}${alt}">\n` : '';
+// Titles over 60 characters get cut off in search results: drop the least useful part first.
+const fitTitle = t => [t, t.replace(', No Download', ''), t.replace(', No Download', '').replace(` | ${NAME}`, '')].find(x => x.length <= 60) || t.replace(` | ${NAME}`, '');
 function head({ title, desc, url, image, extra = '', kind = '', lang = 'en', alt = '', game = false, robots = '' }) {
+  title = fitTitle(title);
   return `<!doctype html>
 <html lang="${lang}"${lang === 'ar' ? ' dir="rtl"' : ''}>
 <head>
@@ -102,7 +106,7 @@ function header(active, ar, alt = '/') {
 ${Object.keys(CATS).map(c => `<a href="${catUrl(c, ar)}"${active === c ? ' aria-current="page"' : ''}>${ic(c)}${cname(c, ar)}</a>`).join('')}
 <a href="${t.home}#daily">${ic('daily')}${ar ? 'اليومي' : 'Daily'}</a>
 </nav>
-<a class="lang" href="${ar ? alt : '/ar' + alt}" hreflang="${ar ? 'en' : 'ar'}" lang="${ar ? 'en' : 'ar'}">${ic('globe')}<span>${t.lang}</span></a>
+<a class="lang" href="${ar ? alt : '/ar' + alt}" hreflang="${ar ? 'en' : 'ar'}" lang="${ar ? 'en' : 'ar'}" aria-label="${t.lang}">${ic('globe')}<span>${t.lang}</span></a>
 <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="nav" aria-label="${t.menu}">${ic('menu')}</button>
 </div></header>
 `;
@@ -111,8 +115,9 @@ function footer(ar) {
   const t = L(ar), g = ar ? '/ar' : '';
   return `<footer class="foot"><div class="wrap foot-grid">
 <div><a class="logo" href="${t.home}">${LOGO}<span>Tappyverse</span></a><p>${t.foot}</p></div>
-${Object.keys(CATS).map(c => `<div><h4>${cname(c, ar)}</h4>${games.filter(x => x.cat === c).map(x => `<a href="${g}/games/${x.slug}/">${esc(ar ? A(x).title : x.title)}</a>`).join('')}</div>`).join('')}
-<div><h4>${NAME}</h4><a href="/about.html">${t.about}</a><a href="/contact.html">${t.contact}</a><a href="/privacy.html">${t.privacy}</a><a href="${ar ? '/' : '/ar/'}">${t.lang}</a></div>
+${Object.keys(CATS).map(c => `<div><h2 class="fh">${cname(c, ar)}</h2>${games.filter(x => x.cat === c).map(x => `<a href="${g}/games/${x.slug}/">${esc(ar ? A(x).title : x.title)}</a>`).join('')}</div>`).join('')}
+<div><h2 class="fh">${NAME}</h2><a href="/about.html">${t.about}</a><a href="/contact.html">${t.contact}</a><a href="/privacy.html">${t.privacy}</a><a href="${ar ? '/' : '/ar/'}">${t.lang}</a></div>
+<div><h2 class="fh">${ar ? 'من مواقعنا الأخرى' : 'From our other sites'}</h2><a href="https://bottomlinecalc.com${g}/">${ar ? 'Bottom Line: حاسبات المال والزكاة' : 'Bottom Line: money and tax calculators'}</a><a href="https://deskwebtools.com${g}/">${ar ? 'DeskWebTools: أدوات مجانية أونلاين' : 'DeskWebTools: free online tools'}</a></div>
 </div><div class="wrap foot-bot"><span>&copy; ${year} ${NAME}</span><a href="#top">${t.top}</a></div></footer>
 <script src="/assets/js/site.js?v=${BUILD}" defer></script>
 </body>
@@ -125,7 +130,7 @@ function card(g, ar, big) {
 <div class="gthumb"><img src="/assets/img/thumbs/${g.slug}.svg?v=${BUILD}" alt="${esc(a.title)}" width="400" height="300" loading="lazy">${g.badge && !ar ? `<span class="badge">${g.badge}</span>` : ''}<span class="gplay">${ic('play')}</span></div>
 <div class="gmeta"><h3>${esc(a.title)}</h3><p>${esc(a.tagline)}</p><span class="gcat">${cname(g.cat, ar)}</span></div></a>`;
 }
-const order = ['solitaire', 'mahjong', 'sudoku', 'poker-grid', 'spider-solitaire', 'chess', 'number-crunch', 'block-puzzle', 'freecell', 'daily-word'].map(gm).filter(Boolean).concat(games.filter(g => !['solitaire', 'mahjong', 'sudoku', 'poker-grid', 'spider-solitaire', 'chess', 'number-crunch', 'block-puzzle', 'freecell', 'daily-word'].includes(g.slug)));
+const order = ['solitaire', 'mahjong', 'sudoku', 'poker-grid', 'spider-solitaire', 'chess', 'number-crunch', 'paint-spill', 'block-puzzle', 'freecell', 'daily-word'].map(gm).filter(Boolean).concat(games.filter(g => !['solitaire', 'mahjong', 'sudoku', 'poker-grid', 'spider-solitaire', 'chess', 'number-crunch', 'paint-spill', 'block-puzzle', 'freecell', 'daily-word'].includes(g.slug)));
 
 /* ---------- homepage (en + ar) ---------- */
 function homePage(ar) {
@@ -145,7 +150,7 @@ function homePage(ar) {
 <div class="hero-copy"><span class="kicker">${hero.k}</span><h1>${hero.h}</h1><p>${hero.p}</p>
 <div class="hero-cta"><a class="btn primary" href="${pre}/games/solitaire/">${ic('play')} ${ar ? 'العب سوليتير' : 'Play Solitaire'}</a><a class="btn" href="#daily">${ic('daily')} ${ar ? 'تحديات اليوم' : "Today's puzzles"}</a></div>
 <ul class="hero-pts"><li>${ic('bolt')}${ar ? 'تبدأ فورًا' : 'Instant play'}</li><li>${ic('save')}${ar ? 'حفظ تلقائي' : 'Auto-save'}</li><li>${ic('shield')}${ar ? 'بدون حساب' : 'No account'}</li></ul></div>
-<div class="hero-art"><a href="${pre}/games/${mj.slug}/" class="ha ha1"><img src="/assets/img/thumbs/${mj.slug}.svg?v=${BUILD}" alt="" width="400" height="300"></a><a href="${pre}/games/${sol.slug}/" class="ha ha2"><img src="/assets/img/thumbs/${sol.slug}.svg?v=${BUILD}" alt="" width="400" height="300"></a><a href="${pre}/games/chess/" class="ha ha3"><img src="/assets/img/thumbs/chess.svg?v=${BUILD}" alt="" width="400" height="300"></a></div>
+<div class="hero-art"><a href="${pre}/games/${mj.slug}/" class="ha ha1" aria-label="${esc(ar ? A(mj).title : mj.title)}"><img src="/assets/img/thumbs/${mj.slug}.svg?v=${BUILD}" alt="" width="400" height="300"></a><a href="${pre}/games/${sol.slug}/" class="ha ha2" aria-label="${esc(ar ? A(sol).title : sol.title)}"><img src="/assets/img/thumbs/${sol.slug}.svg?v=${BUILD}" alt="" width="400" height="300"></a><a href="${pre}/games/chess/" class="ha ha3" aria-label="${esc(ar ? A(gm('chess')).title : 'Chess')}"><img src="/assets/img/thumbs/chess.svg?v=${BUILD}" alt="" width="400" height="300"></a></div>
 </div></section>
 <div class="wrap">
 <section class="sec" id="recent" hidden><div class="sec-h"><h2>${ar ? 'تابع اللعب' : 'Continue playing'}</h2></div><div class="recent" id="recent-row"></div></section>
@@ -159,6 +164,7 @@ ${adSlot('home-banner', 'ad-wide')}
 <a class="dcard" href="${pre}/games/sudoku/#daily" style="--c:#3355ff"><img src="/assets/img/thumbs/sudoku.svg?v=${BUILD}" alt="" width="400" height="300" loading="lazy"><div><span class="kicker">${ar ? 'اليوم' : 'Today'}</span><h3>${ar ? 'سودوكو اليوم' : 'Daily Sudoku'}</h3><p>${ar ? 'لغز جديد كل صباح.' : 'A fresh grid every morning.'}</p><span class="btn sm">${ar ? 'العب' : 'Play'}</span></div></a>
 <a class="dcard" href="${pre}/games/poker-grid/" style="--c:#1d4ed8"><img src="/assets/img/thumbs/poker-grid.svg?v=${BUILD}" alt="" width="400" height="300" loading="lazy"><div><span class="kicker">${ar ? 'اليوم' : 'Today'}</span><h3>${esc(T(gm('poker-grid')))}</h3><p>${ar ? '12 تبديلًا. أعلى نتيجة ممكنة.' : '12 swaps. Make every hand count.'}</p><span class="btn sm">${ar ? 'العب' : 'Play'}</span></div></a>
 <a class="dcard" href="${pre}/games/number-crunch/" style="--c:#ea580c"><img src="/assets/img/thumbs/number-crunch.svg?v=${BUILD}" alt="" width="400" height="300" loading="lazy"><div><span class="kicker">${ar ? 'اليوم' : 'Today'}</span><h3>${esc(T(gm('number-crunch')))}</h3><p>${ar ? 'خمس جولات ضد الساعة.' : 'Five rounds against the clock.'}</p><span class="btn sm">${ar ? 'العب' : 'Play'}</span></div></a>
+<a class="dcard" href="${pre}/games/paint-spill/" style="--c:#7c3aed"><img src="/assets/img/thumbs/paint-spill.svg?v=${BUILD}" alt="" width="400" height="300" loading="lazy"><div><span class="kicker">${ar ? 'اليوم' : 'Today'}</span><h3>${esc(T(gm('paint-spill')))}</h3><p>${ar ? 'لوّن اللوحة كلها. تغلّب على المعدل.' : 'Fill the board. Beat par.'}</p><span class="btn sm">${ar ? 'العب' : 'Play'}</span></div></a>
 </div></section>
 <section class="sec"><div class="sec-h"><h2>${t.cats}</h2></div><div class="cats">${Object.keys(CATS).map(c => `<a class="cat" href="${catUrl(c, ar)}"><span class="cat-ic">${ic(c)}</span><b>${cname(c, ar)}</b><span>${games.filter(g => g.cat === c).map(T).join(' · ')}</span></a>`).join('')}</div></section>
 <section class="seo">${ar ? `<h2>ألعاب كلاسيكية مجانية أونلاين</h2><p>${NAME} يجمع أشهر الألعاب الكلاسيكية في نسخ حديثة ونظيفة: <a href="/ar/games/solitaire/">سوليتير</a>، <a href="/ar/games/spider-solitaire/">سوليتير العنكبوت</a>، <a href="/ar/games/freecell/">فري سيل</a>، <a href="/ar/games/mahjong/">ماهجونغ</a>، <a href="/ar/games/sudoku/">سودوكو</a>، <a href="/ar/games/block-puzzle/">لعبة البلوكات</a>، <a href="/ar/games/daily-word/">كلمة اليوم</a> و<a href="/ar/games/chess/">الشطرنج</a>. كلها مجانية وتعمل على الموبايل والكمبيوتر.</p>`
@@ -198,7 +204,7 @@ ${adSlot('game-below', 'ad-wide')}
 <h2>${ar ? 'عن اللعبة' : `About ${esc(g0.long || g.title)}`}</h2><p>${esc(g.desc)}</p>
 <h2>${ar ? 'طريقة اللعب' : `How to play ${esc(g.title)}`}</h2><ol class="steps">${g.how.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
 <h2>${ar ? 'نصائح' : 'Tips to win more'}</h2><ul class="tips">${g.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-<h2>${ar ? 'أسئلة شائعة' : 'Frequently asked questions'}</h2><div class="faq">${faq.map(q => `<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('')}</div>
+${GUIDES[g.slug] ? `<p class="guide-link"><a href="${pre}/games/${g.slug}/guide/">${ar ? `الدليل الكامل: قواعد ${esc(g.title)} واستراتيجية الفوز` : `Full guide: ${esc(g0.long || g.title)} rules and strategy`} →</a></p>\n` : ''}<h2>${ar ? 'أسئلة شائعة' : 'Frequently asked questions'}</h2><div class="faq">${faq.map(q => `<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('')}</div>
 </article>
 <aside class="g-side"><h2>${ar ? 'ألعاب مشابهة' : 'You may also like'}</h2>${related.map(r => { const a = ar ? A(r) : r; return `<a class="mini" href="${pre}/games/${r.slug}/"><img src="/assets/img/thumbs/${r.slug}.svg?v=${BUILD}" alt="" width="96" height="72" loading="lazy"><div><b>${esc(a.title)}</b><span>${esc(a.tagline)}</span></div></a>`; }).join('')}${adSlot('game-sidebar', 'ad-side')}</aside>
 </div>
@@ -212,6 +218,44 @@ games.forEach(g => {
   // Embeddable player for other sites (no ads: they only pay on our own pages). Links point back here.
   w(`games/${g.slug}/embed.html`, head({ title: `${g.title} — ${NAME}`, desc: `Play ${g.title} free. ${g.tagline}`, url: `${SITE}/games/${g.slug}/`, image: `${SITE}/assets/img/og/${g.slug}.png`, kind: 'embed', game: true, robots: 'noindex, follow' }) +
     `<a class="embed-link" href="${SITE}/games/${g.slug}/" target="_blank" rel="noopener">${LOGO}<span>${esc(g.title)} · ${SITE.replace(/^https?:\/\//, '')}</span></a>\n<section id="play" class="play embed-play"><div id="game-root"></div></section>\n${scripts(g)}</body>\n</html>\n`);
+});
+
+/* ---------- how-to-play guides: /games/<slug>/guide/ ---------- */
+function guideTitle(name, ar) {
+  const opts = ar ? [`كيف تلعب ${name}: القواعد والاستراتيجية | ${NAME}`, `كيف تلعب ${name} | ${NAME}`]
+    : [`How to Play ${name}: Rules & Strategy | ${NAME}`, `How to Play ${name}: Rules & Tips | ${NAME}`, `${name} Rules & Strategy | ${NAME}`, `How to Play ${name}`];
+  return opts.find(t => t.length <= 60) || opts[opts.length - 1];
+}
+function guidePage(g0, ar) {
+  const G = (ar ? GUIDES_AR : GUIDES)[g0.slug], g = ar ? A(g0) : g0, pre = ar ? '/ar' : '', url = `${SITE}${pre}/games/${g0.slug}/guide/`;
+  const title = guideTitle(G.name, ar);
+  const desc = (ar ? `دليل ${G.name}: ` : `${G.name} guide: `) + G.intro.replace(/\s+/g, ' ').slice(0, 130).replace(/\s\S*$/, '') + '…';
+  const list = (tag, items) => `<${tag} class="${tag === 'ol' ? 'steps' : 'tips'}">${items.map(x => `<li>${esc(x)}</li>`).join('')}</${tag}>`;
+  const body = G.sections.map(x => `<h2>${esc(x.h)}</h2>${(x.p || []).map(p => `<p>${esc(p)}</p>`).join('')}${x.ol ? list('ol', x.ol) : ''}${x.ul ? list('ul', x.ul) : ''}`).join('\n');
+  const others = order.filter(x => x.slug !== g0.slug && GUIDES[x.slug]);
+  const lds = [
+    { '@context': 'https://schema.org', '@type': 'Article', headline: title.replace(` | ${NAME}`, ''), description: desc, inLanguage: ar ? 'ar' : 'en', url, image: `${SITE}/assets/img/og/${g0.slug}.png`, dateModified: updated, author: { '@type': 'Organization', name: NAME }, publisher: { '@type': 'Organization', name: NAME, logo: { '@type': 'ImageObject', url: `${SITE}/assets/img/icon-512.png` } }, about: { '@type': 'VideoGame', name: g.title, url: `${SITE}${pre}/games/${g0.slug}/` } },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: ar ? 'الرئيسية' : 'Home', item: SITE + pre + '/' }, { '@type': 'ListItem', position: 2, name: g.title, item: `${SITE}${pre}/games/${g0.slug}/` }, { '@type': 'ListItem', position: 3, name: ar ? 'الدليل' : 'Guide', item: url }] }
+  ];
+  return head({ lang: ar ? 'ar' : 'en', alt: `/games/${g0.slug}/guide/`, title, desc, url, image: `${SITE}/assets/img/og/${g0.slug}.png`,
+    extra: lds.map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>\n`).join('') }) + header(g0.cat, ar, `/games/${g0.slug}/guide/`) + `<main id="top"><div class="wrap">
+<div class="g-head"><nav class="crumbs"><a href="${pre}/">${ar ? 'الرئيسية' : 'Home'}</a><span>›</span><a href="${pre}/games/${g0.slug}/">${esc(g.title)}</a></nav>
+<h1>${ar ? `كيف تلعب ${esc(G.name)}` : `How to play ${esc(G.name)}`}</h1><p class="lede">${esc(G.intro)}</p>
+<p><a class="btn primary" href="${pre}/games/${g0.slug}/" style="background:${g0.acc};border-color:${g0.acc}">${ic('play')} ${ar ? `العب ${esc(g.title)} الآن` : `Play ${esc(g.title)} now`}</a></p></div>
+${adSlot('guide-top', 'ad-wide')}
+<div class="g-body">
+<article class="g-text">
+${body}
+<p class="guide-link"><a href="${pre}/games/${g0.slug}/">${ar ? `العب ${esc(g.title)} مجانًا ←` : `Play ${esc(g.title)} free →`}</a></p>
+</article>
+<aside class="g-side"><h2>${ar ? 'أدلة أخرى' : 'More guides'}</h2>${others.slice(0, 6).map(r => { const a = ar ? A(r) : r; return `<a class="mini" href="${pre}/games/${r.slug}/guide/"><img src="/assets/img/thumbs/${r.slug}.svg?v=${BUILD}" alt="" width="96" height="72" loading="lazy"><div><b>${esc((ar ? GUIDES_AR : GUIDES)[r.slug].name)}</b><span>${ar ? 'القواعد والاستراتيجية' : 'Rules and strategy'}</span></div></a>`; }).join('')}${adSlot('game-sidebar', 'ad-side')}</aside>
+</div>
+</div></main>
+` + footer(ar);
+}
+games.filter(g => GUIDES[g.slug] && GUIDES_AR[g.slug]).forEach(g => {
+  w(`games/${g.slug}/guide/index.html`, guidePage(g, false));
+  w(`ar/games/${g.slug}/guide/index.html`, guidePage(g, true));
 });
 
 /* ---------- category pages ---------- */
@@ -300,7 +344,8 @@ w('404.html', head({ title: `Page not found | ${NAME}`, desc: 'This page could n
 
 /* ---------- meta files ---------- */
 const urls = ['/', ...Object.keys(CATS).map(c => catUrl(c)), ...games.map(g => `/games/${g.slug}/`), '/about.html', '/contact.html', '/privacy.html',
-  '/ar/', ...Object.keys(CATS).map(c => catUrl(c, true)), ...games.map(g => `/ar/games/${g.slug}/`)];
+  '/ar/', ...Object.keys(CATS).map(c => catUrl(c, true)), ...games.map(g => `/ar/games/${g.slug}/`),
+  ...games.filter(g => GUIDES[g.slug]).flatMap(g => [`/games/${g.slug}/guide/`, `/ar/games/${g.slug}/guide/`])];
 w('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${updated}</lastmod><changefreq>${u === '/' || u === '/ar/' ? 'daily' : 'weekly'}</changefreq><priority>${u === '/' ? '1.0' : u.includes('/games/') || u === '/ar/' ? '0.9' : u.endsWith('-games/') ? '0.8' : '0.4'}</priority></url>`).join('\n')}\n</urlset>\n`);
 w('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 w('manifest.webmanifest', JSON.stringify({
