@@ -73,6 +73,18 @@ module.exports = {
     const cl = ['2','4','2 2','6','6'].map((t, i) => `<text x="${x0 - 12}" y="${y0 + 15 + i * c}" text-anchor="end" font-size="13" font-weight="800" fill="#4a5578">${t}</text>`).join('');
     return wrap(bg('#eef2fb', '#cfd8ee') + `<g filter="url(#sh)"><rect x="${x0 - 8}" y="${y0 - 8}" width="${10 * c + 14}" height="${10 * c + 14}" rx="14" fill="#fff"/></g>` + g + cl);
   },
+  'pipe-turn': () => {
+    const M = [[6,10,14,12,0],[5,6,15,13,4],[3,11,13,7,9],[6,12,5,3,12],[1,3,11,10,9]];
+    const c = 48, x0 = 80, y0 = 30; let g = '';
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
+      const m = M[i][j], x = x0 + j * c, y = y0 + i * c, cx = x + c / 2, cy = y + c / 2, lit = (i + j) % 3 !== 2;
+      g += `<rect x="${x + 2}" y="${y + 2}" width="${c - 4}" height="${c - 4}" rx="7" fill="${i === 2 && j === 2 ? '#1f4f73' : '#26384b'}"/>`;
+      const col = lit ? '#3fb6ff' : '#6b7f95', p = [];
+      if (m & 1) p.push(`M${cx} ${cy}V${y + 2}`); if (m & 2) p.push(`M${cx} ${cy}H${x + c - 2}`); if (m & 4) p.push(`M${cx} ${cy}V${y + c - 2}`); if (m & 8) p.push(`M${cx} ${cy}H${x + 2}`);
+      if (p.length) g += `<path d="${p.join('')}" stroke="${col}" stroke-width="11" fill="none"/><circle cx="${cx}" cy="${cy}" r="6" fill="${i === 2 && j === 2 ? '#ffd23f' : col}"/>`;
+    }
+    return wrap(bg('#e8f3fb', '#c4dcef') + `<g filter="url(#sh)"><rect x="${x0 - 6}" y="${y0 - 6}" width="${5 * c + 12}" height="${5 * c + 12}" rx="14" fill="#1d2b3a"/></g>` + g);
+  },
   'paint-spill': () => {
     const C = ['#e5484d', '#ff9f1a', '#ffd23f', '#2fbf71', '#3b82f6', '#9b5de5'];
     let g = '', r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;

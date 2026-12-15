@@ -180,5 +180,20 @@ module.exports = [
     ],
     tips: ['Start with big numbers. In a 10-square line, a run of 7 must cover the middle four squares wherever it sits.', 'Add the runs plus the gaps between them: if the total equals the line length, the whole line is fixed.', 'Cross out squares as soon as you know they are empty. Crosses are what unlock the next line.', 'Stuck? A hint fixes a wrong square if you have one, otherwise it reveals a filled square.'],
     faq: [['Does every puzzle have one answer?', 'Yes. Each puzzle is generated and then solved line by line by a computer before it is used, so it has exactly one solution that you can reach without guessing.'], ['Is it the same puzzle for everyone?', 'The daily puzzle is the same for every player and changes at midnight. Practice puzzles are random.'], ['Can I play on my phone?', 'Yes. Hidden Pixels works in any modern browser on phones, tablets and computers. Drag along a line to fill several squares.']]
+  },
+  {
+    slug: 'pipe-turn', title: 'Pipe Turn', cat: 'Puzzle', acc: '#1f4f73', badge: 'New daily',
+    kw: 'pipe puzzle, rotate pipes game, connect the pipes, plumbing puzzle, daily pipe puzzle',
+    tagline: 'Turn the pipe tiles until water from the centre reaches every tile with no leaks. Beat the daily par.',
+    desc: 'Pipe Turn is a quick daily rotation puzzle. Every tile holds a piece of pipe: an end, a straight, a bend, a T or a cross. Tap a tile to turn it a quarter turn. Water flows from the yellow tile in the centre, and your goal is to connect every tile into one network with no open ends. Each board is built from a single connected pipe network, so a full solution always exists. Everyone gets the same 7 by 7 board each day with a par for the number of turns, and practice boards come in 5 by 5, 7 by 7 and 9 by 9.',
+    how: [
+      'Water starts at the yellow tile in the centre. Lit pipes show where it reaches.',
+      'Tap a tile to turn it clockwise. On a computer, right-click or Shift-click turns it the other way.',
+      'Connect every tile so the water reaches the whole board.',
+      'No pipe may point at an edge of the board or at a tile that does not connect back.',
+      'Finish in par turns or fewer for three stars. Undo takes back a turn.'
+    ],
+    tips: ['Start at the edges and corners: a pipe there has fewer ways to face, often only one.', 'End pieces (dead ends) never point at each other, or the water would be trapped in two tiles.', 'A straight pipe on an edge must run along it, not into it.', 'Stuck? A hint turns one wrong tile into its place.'],
+    faq: [['How is par set?', 'Par is the number of turns needed to rotate every tile from its starting position to the board it was built from. Turning a tile the other way with right-click counts as one turn, so you can sometimes beat par.'], ['Is it the same board for everyone?', 'Yes. The daily board is the same for every player and changes at midnight. Practice boards are random.'], ['Does every board have a solution?', 'Yes. Each board starts as a complete pipe network with every tile connected, and the tiles are then turned at random.']]
   }
 ];

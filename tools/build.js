@@ -130,7 +130,7 @@ function card(g, ar, big) {
 <div class="gthumb"><img src="/assets/img/thumbs/${g.slug}.svg?v=${BUILD}" alt="${esc(a.title)}" width="400" height="300" loading="lazy">${g.badge && !ar ? `<span class="badge">${g.badge}</span>` : ''}<span class="gplay">${ic('play')}</span></div>
 <div class="gmeta"><h3>${esc(a.title)}</h3><p>${esc(a.tagline)}</p><span class="gcat">${cname(g.cat, ar)}</span></div></a>`;
 }
-const order = ['solitaire', 'mahjong', 'sudoku', 'poker-grid', 'spider-solitaire', 'chess', 'number-crunch', 'paint-spill', 'hidden-pixels', 'block-puzzle', 'freecell', 'daily-word'].map(gm).filter(Boolean).concat(games.filter(g => !['solitaire', 'mahjong', 'sudoku', 'poker-grid', 'spider-solitaire', 'chess', 'number-crunch', 'paint-spill', 'hidden-pixels', 'block-puzzle', 'freecell', 'daily-word'].includes(g.slug)));
+const order = ['solitaire', 'mahjong', 'sudoku', 'poker-grid', 'spider-solitaire', 'chess', 'number-crunch', 'paint-spill', 'hidden-pixels', 'pipe-turn', 'block-puzzle', 'freecell', 'daily-word'].map(gm).filter(Boolean).concat(games.filter(g => !['solitaire', 'mahjong', 'sudoku', 'poker-grid', 'spider-solitaire', 'chess', 'number-crunch', 'paint-spill', 'hidden-pixels', 'pipe-turn', 'block-puzzle', 'freecell', 'daily-word'].includes(g.slug)));
 
 /* ---------- homepage (en + ar) ---------- */
 function homePage(ar) {
