@@ -165,5 +165,20 @@ module.exports = [
     ],
     tips: ['Look past the next move: pick the colour that opens up the biggest patches behind it, not just the most squares right now.', 'Head for the far corner early. Spreading across the middle of the board leaves more colours touching your edge.', 'A colour that has disappeared from the board is never worth picking again.', 'Stuck? A hint lights up the colour the computer player would choose.'],
     faq: [['How is par set?', 'A computer player looks two moves ahead and picks the colour that grows the spill most. Its move count is par. Good players can often beat it.'], ['Is it the same board for everyone?', 'Yes. The daily board is the same for every player and changes at midnight. Practice boards are random.'], ['Can I play on my phone?', 'Yes. Paint Spill works in any modern browser on phones, tablets and computers, and the number keys 1 to 6 pick colours on a keyboard.']]
+  },
+  {
+    slug: 'hidden-pixels', title: 'Hidden Pixels', cat: 'Puzzle', acc: '#2a3350', badge: 'New daily',
+    kw: 'picture logic puzzle, grid logic game, daily logic puzzle, paint by numbers logic, pixel puzzle',
+    tagline: 'Use the number clues to fill in the grid and reveal a hidden pixel picture. A new puzzle every day.',
+    desc: 'Hidden Pixels is a picture-logic puzzle. Every row and column has a list of numbers, and each number is a run of filled squares in that line, in order, with at least one empty square between runs. Work out which squares are filled using logic alone and a pixel picture appears. Every puzzle is checked by a solver before you see it, so it always has exactly one answer and never needs a guess. Everyone gets the same 10 by 10 puzzle each day, and practice puzzles come in 5 by 5, 10 by 10 and 15 by 15.',
+    how: [
+      'The numbers beside a row, or above a column, are the lengths of the runs of filled squares in that line, in order.',
+      'Runs are separated by at least one empty square. A 0 means the whole line is empty.',
+      'Tap a square to fill it. Switch to Mark × to put a cross on squares you know are empty. On a computer, right-click marks a cross.',
+      'Drag across a row or column to fill or mark several squares at once.',
+      'A clue fades when its line matches. Solve every row and column to reveal the picture.'
+    ],
+    tips: ['Start with big numbers. In a 10-square line, a run of 7 must cover the middle four squares wherever it sits.', 'Add the runs plus the gaps between them: if the total equals the line length, the whole line is fixed.', 'Cross out squares as soon as you know they are empty. Crosses are what unlock the next line.', 'Stuck? A hint fixes a wrong square if you have one, otherwise it reveals a filled square.'],
+    faq: [['Does every puzzle have one answer?', 'Yes. Each puzzle is generated and then solved line by line by a computer before it is used, so it has exactly one solution that you can reach without guessing.'], ['Is it the same puzzle for everyone?', 'The daily puzzle is the same for every player and changes at midnight. Practice puzzles are random.'], ['Can I play on my phone?', 'Yes. Hidden Pixels works in any modern browser on phones, tablets and computers. Drag along a line to fill several squares.']]
   }
 ];

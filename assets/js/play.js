@@ -61,16 +61,18 @@
   /* ---------- ads ----------
      Own site: AdSense H5 Games Ads (adBreak) - a start ad, then an interstitial between deals (AdSense paces them).
      Portals (CrazyGames, GameDistribution) set window.TV_PORTAL and get the same calls through their SDK. */
-  var adStarted = false, adBusy = false;
+  var adStarted = false, adBusy = false, adPending = null;
   TV.ads = {
     // Between games. done() always runs, ad or not.
     next: function (name, done) {
       done = done || function () {};
-      if (adBusy) return done();
+      // A second request while an ad break is pending replaces the first, so only the latest new game starts.
+      if (adBusy) { adPending = done; return; }
+      var run = function () { var d = adPending || done; adPending = null; d(); };
       var type = adStarted ? 'next' : 'start'; adStarted = true;
-      if (PORTAL && PORTAL.interstitial) { adBusy = true; var f = false; PORTAL.interstitial(function () { if (f) return; f = true; adBusy = false; done(); }); return; }
+      if (PORTAL && PORTAL.interstitial) { adBusy = true; var f = false; PORTAL.interstitial(function () { if (f) return; f = true; adBusy = false; run(); }); return; }
       if (typeof window.adBreak !== 'function') return done();
-      var fin = false, finish = function () { if (fin) return; fin = true; adBusy = false; done(); };
+      var fin = false, finish = function () { if (fin) return; fin = true; adBusy = false; run(); };
       adBusy = true;
       try {
         window.adBreak({ type: type, name: name, beforeAd: function () { if (master) master.gain.value = 0; }, afterAd: function () { if (master) master.gain.value = muted ? 0 : 0.35; }, adBreakDone: finish });
@@ -116,7 +118,8 @@
     shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
     erase: '<path d="M20 20H9l-5-5 10-10 7 7-6 6"/>',
     pencil: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/>',
-    flag: '<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>'
+    flag: '<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>',
+    grid: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>'
   };
   TV.icon = function (k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON[k] || '') + '</svg>'; };
 

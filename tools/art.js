@@ -66,6 +66,13 @@ module.exports = {
     return wrap(bg('#fff1e6', '#ffd0ad') + '<g filter="url(#sh)"><rect x="130" y="36" width="140" height="104" rx="22" fill="#1b1f2e"/></g><text x="200" y="64" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="13" letter-spacing="2" fill="#ffb38a">TARGET</text><text x="200" y="124" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="56" fill="#fff">24</text>' +
       t(48, 8) + t(130, 3) + t(212, 6) + t(294, 2) + '<g font-family="Arial,sans-serif" font-weight="800" font-size="26" fill="#c2410c" text-anchor="middle"><text x="70" y="282">+</text><text x="150" y="282">−</text><text x="250" y="282">×</text><text x="330" y="282">÷</text></g>');
   },
+  'hidden-pixels': () => {
+    const P = ['0011111100','0111111110','1101111011','1111111111','1111111111','1011111101','1100000011','0111111110','0011111100','0000000000'];
+    let g = ''; const c = 22, x0 = 112, y0 = 34;
+    for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) g += `<rect x="${x0 + j * c}" y="${y0 + i * c}" width="${c - 2}" height="${c - 2}" rx="3" fill="${P[i][j] === '1' ? '#2a3350' : '#e9edf7'}"/>`;
+    const cl = ['2','4','2 2','6','6'].map((t, i) => `<text x="${x0 - 12}" y="${y0 + 15 + i * c}" text-anchor="end" font-size="13" font-weight="800" fill="#4a5578">${t}</text>`).join('');
+    return wrap(bg('#eef2fb', '#cfd8ee') + `<g filter="url(#sh)"><rect x="${x0 - 8}" y="${y0 - 8}" width="${10 * c + 14}" height="${10 * c + 14}" rx="14" fill="#fff"/></g>` + g + cl);
+  },
   'paint-spill': () => {
     const C = ['#e5484d', '#ff9f1a', '#ffd23f', '#2fbf71', '#3b82f6', '#9b5de5'];
     let g = '', r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;

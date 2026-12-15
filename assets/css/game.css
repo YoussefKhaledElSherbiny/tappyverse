@@ -310,3 +310,21 @@
 @keyframes pshint{50%{transform:scale(1.18);box-shadow:0 0 0 6px rgba(255,255,255,.9),0 0 0 10px var(--sw)}}
 .ps-info{margin:0;font:700 14px var(--font,system-ui);color:#5b4a86;min-height:1.3em}
 .ps-stars{font-size:34px;letter-spacing:6px;color:#ffb300;margin:0 0 6px;text-align:center}.ps-stars i{font-style:normal;color:#d9d2e8}
+
+/* Hidden Pixels */
+.hp-wrap{position:absolute;inset:0 0 34px;display:flex;align-items:center;justify-content:center;padding:8px;touch-action:none;user-select:none;-webkit-user-select:none}
+.hp-grid{direction:ltr;display:grid;grid-template-columns:auto repeat(var(--n),var(--c));grid-auto-rows:auto;background:#fff;border-radius:12px;padding:6px;box-shadow:0 16px 34px -18px rgba(20,40,90,.5)}
+.hp-corner{min-width:4px}
+.hp-cc,.hp-rc{display:flex;color:#334;font:800 calc(var(--c)*.42) var(--font,system-ui);transition:opacity .2s}
+.hp-cc{flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:4px;line-height:1.1}
+.hp-rc{justify-content:flex-end;align-items:center;gap:calc(var(--c)*.22);padding-right:6px}
+.hp-cc:nth-child(even){background:#f3f5fb;border-radius:6px 6px 0 0}
+.hp-cc.ok,.hp-rc.ok{opacity:.32}
+.hp-cell{width:var(--c);height:var(--c);box-sizing:border-box;border-right:1px solid #d6dbe8;border-bottom:1px solid #d6dbe8;background:#fbfcff;cursor:pointer;position:relative;transition:background-color .12s}
+.hp-cell.r5{border-right:2px solid #8a93ad}.hp-cell.d5{border-bottom:2px solid #8a93ad}
+.hp-cell.on{background:#2a3350}
+.hp-cell.x::before,.hp-cell.x::after{content:"";position:absolute;left:22%;right:22%;top:50%;height:2px;background:#b2b9cc;transform:rotate(45deg)}.hp-cell.x::after{transform:rotate(-45deg)}
+.hp-cell.hint{animation:hphint .5s 3}
+@keyframes hphint{50%{box-shadow:inset 0 0 0 3px #ffb300}}
+.hp-grid.done .hp-cell{border-color:transparent}.hp-grid.done .hp-cell.on{background:#3355ff}.hp-grid.done .hp-cc,.hp-grid.done .hp-rc{opacity:.2}
+.hp-info{position:absolute;left:0;right:0;bottom:6px;margin:0;text-align:center;font:700 14px var(--font,system-ui);color:#4a5578}
