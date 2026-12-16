@@ -124,8 +124,8 @@ module.exports = [
   {
     slug: 'poker-grid', title: 'Poker Grid', cat: 'Cards', acc: '#1d4ed8', libs: ['cards'], badge: 'New daily',
     kw: 'poker puzzle, poker squares, daily card puzzle, poker hands game',
-    tagline: 'Swap cards to make poker hands in every row and column. New grid daily.',
-    desc: 'Poker Grid is our own daily card puzzle. Twenty-five cards sit in a 5×5 grid, and every row and every column is scored as a poker hand. You have twelve swaps: trade any two cards to turn pairs into full houses and scattered suits into flushes. Everyone gets the same grid each day, so you can compare scores with friends, and practice grids are unlimited.',
+    tagline: 'A daily card puzzle: swap cards to make poker hands in every row and column. No betting, just logic.',
+    desc: 'Poker Grid is our own daily card puzzle. Twenty-five cards sit in a 5×5 grid, and every row and every column is scored as a poker hand. You have twelve swaps: trade any two cards to turn pairs into full houses and scattered suits into flushes. Everyone gets the same grid each day, so you can compare scores with friends, and practice grids are unlimited. There is no money, no betting and nothing to buy: poker hands are only the scoring rules of the puzzle.',
     how: [
       'Tap a card, then tap another card to swap them. You have 12 swaps.',
       'Each of the 5 rows and 5 columns scores as a poker hand.',
