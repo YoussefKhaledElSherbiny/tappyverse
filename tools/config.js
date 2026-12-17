@@ -23,7 +23,7 @@ module.exports = {
   adFrequency: '45s',
 
   // Google Analytics 4 measurement ID, e.g. 'G-XXXXXXXXXX'. Tracks game_start, game_over and share events.
-  ga4: '',
+  ga4: 'G-76P7EYXH2T',
 
   // Optional tip jar / supporter link (Ko-fi, Buy Me a Coffee, Patreon…). Shown in the footer and on About.
   tipUrl: '',
