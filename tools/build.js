@@ -270,7 +270,7 @@ games.filter(g => GUIDES[g.slug] && GUIDES_AR[g.slug]).forEach(g => {
 function catPage(c, ar) {
   const C = ar ? Object.assign({}, CATS[c], AR.cats[c]) : CATS[c], gs = order.filter(g => g.cat === c), others = order.filter(g => g.cat !== c), pre = ar ? '/ar' : '';
   const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: C.h1, url: SITE + catUrl(c, ar), description: C.intro, mainEntity: { '@type': 'ItemList', itemListElement: gs.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}${pre}/games/${g.slug}/`, name: ar ? A(g).title : g.title })) } };
-  return head({ lang: ar ? 'ar' : 'en', alt: catUrl(c), title: ar ? `${C.h1} أونلاين | ${NAME}` : `${C.title} | ${NAME}`, desc: C.intro, url: SITE + catUrl(c, ar), image: `${SITE}/assets/img/og/home.png`, extra: `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n` }) +
+  return head({ lang: ar ? 'ar' : 'en', alt: catUrl(c), title: ar ? `${C.h1} أونلاين | ${NAME}` : `${C.title} | ${NAME}`, desc: C.intro, url: SITE + catUrl(c, ar), image: `${SITE}/assets/img/og/${fs.existsSync(path.join(ROOT, 'assets/img/og/cat-' + CATS[c].slug + '.png')) ? 'cat-' + CATS[c].slug : 'home'}.png`, extra: `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n` }) +
     header(c, ar, catUrl(c)) + `<main id="top"><div class="wrap">
 <section class="cat-hero"><span class="cat-ic">${ic(c)}</span><h1>${C.h1}</h1><p>${C.intro}</p></section>
 <div class="grid">${gs.map(g => card(g, ar)).join('')}</div>
