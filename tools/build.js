@@ -28,6 +28,8 @@ const acat = c => AR.cats[c].name;
 const ADS_HEAD = CLIENT ? `<script async data-ad-client="${CLIENT}" data-ad-frequency-hint="${CFG.adFrequency || '45s'}" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CLIENT}" crossorigin="anonymous"></script>
 <script>window.adsbygoogle=window.adsbygoogle||[];var adBreak=adConfig=function(o){adsbygoogle.push(o);};adConfig({preloadAdBreaks:'on',sound:'on'});</script>
 ` : '';
+// AdSense does not allow ads on pages without real content, so these pages load no ad code.
+const NO_ADS = /\/(404|contact|privacy)\.html$/;
 const GA_HEAD = CFG.ga4 ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${CFG.ga4}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${CFG.ga4}');</script>
 ` : '';
@@ -86,7 +88,7 @@ ${robots ? `<meta name="robots" content="${robots}">\n` : ''}<meta name="theme-c
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800${lang === 'ar' ? '&family=IBM+Plex+Sans+Arabic:wght@500;600;700' : ''}&display=swap" rel="stylesheet">
 ${hreflang(alt)}<link rel="stylesheet" href="/assets/css/site.css?v=${BUILD}">
-${game ? `<link rel="stylesheet" href="/assets/css/game.css?v=${BUILD}">\n` : ''}${kind === 'embed' ? '' : ADS_HEAD + GA_HEAD}${extra}</head>
+${game ? `<link rel="stylesheet" href="/assets/css/game.css?v=${BUILD}">\n` : ''}${kind === 'embed' ? '' : (NO_ADS.test(url) ? '' : ADS_HEAD) + GA_HEAD}${extra}</head>
 <body${kind ? ` class="${kind}"` : ''}>
 `;
 }
