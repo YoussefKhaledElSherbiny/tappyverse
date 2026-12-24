@@ -9,7 +9,7 @@ const NAME = 'Tappyverse';
 const EMAIL = 'youssefsherbiny199@gmail.com';
 const games = require('./catalog.js');
 const AR = require('./catalog-ar.js');
-const GUIDES = require('./guides.js'), GUIDES_AR = require('./guides-ar.js');
+const GUIDES = require('./guides.js'), GUIDES_AR = require('./guides-ar.js'), CAT_GUIDE = require('./cat-guides.js');
 const CLIENT = (CFG.adsenseClient || '').trim();
 const BUILD = Date.now().toString(36);
 const year = new Date().getFullYear(), updated = new Date().toISOString().slice(0, 10);
@@ -277,7 +277,7 @@ function catPage(c, ar) {
 <section class="cat-hero"><span class="cat-ic">${ic(c)}</span><h1>${C.h1}</h1><p>${C.intro}</p></section>
 <div class="grid">${gs.map(g => card(g, ar)).join('')}</div>
 ${adSlot('category-banner', 'ad-wide')}
-<section class="seo">${gs.map(g => { const a = ar ? A(g) : g; return `<h2><a href="${pre}/games/${g.slug}/">${esc(a.title)}</a></h2><p>${esc(a.desc)}</p>`; }).join('')}</section>
+<section class="seo">${gs.map(g => { const a = ar ? A(g) : g; return `<h2><a href="${pre}/games/${g.slug}/">${esc(a.title)}</a></h2><p>${esc(a.desc)}</p>`; }).join('')}${CAT_GUIDE(c, ar)}</section>
 <section class="sec"><div class="sec-h"><h2>${L(ar).more}</h2></div><div class="grid">${others.map(g => card(g, ar)).join('')}</div></section>
 </div></main>
 ` + footer(ar);

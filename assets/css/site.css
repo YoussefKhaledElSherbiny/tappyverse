@@ -110,6 +110,7 @@ html[dir=rtl] .gplay{right:auto;left:12px}
 .seo{max-width:820px;margin:56px 0;color:#3a4152}
 .seo h2{font-size:22px;margin:26px 0 10px;color:var(--text)}
 .seo p{margin:0 0 12px}.seo p a{text-decoration:underline;text-underline-offset:2px}
+.seo ul,.seo ol{padding-inline-start:22px;margin:0 0 12px}.seo li{margin-bottom:8px}.seo li a{text-decoration:underline;text-underline-offset:2px}
 .page{max-width:760px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(22px,5vw,48px);box-shadow:var(--shadow)}
 .page h1{font-size:36px;margin-bottom:16px}.page h2{font-size:21px;margin:28px 0 8px}
 .page.center{text-align:center}
