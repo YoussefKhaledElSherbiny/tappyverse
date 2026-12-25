@@ -25,13 +25,17 @@ const gm = s => games.find(g => g.slug === s);
 const A = g => Object.assign({}, g, AR.games[g.slug]);
 const acat = c => AR.cats[c].name;
 
-const ADS_HEAD = CLIENT ? `<script async data-ad-client="${CLIENT}" data-ad-frequency-hint="${CFG.adFrequency || '45s'}" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CLIENT}" crossorigin="anonymous"></script>
-<script>window.adsbygoogle=window.adsbygoogle||[];var adBreak=adConfig=function(o){adsbygoogle.push(o);};adConfig({preloadAdBreaks:'on',sound:'on'});</script>
+// Auto ads only. In-game ad breaks (H5 Games Ads) need a separate approval after AdSense approves the site.
+const ADS_HEAD = CLIENT ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CLIENT}" crossorigin="anonymous"></script>
 ` : '';
+// Consent Mode v2: in the EEA, UK and Switzerland nothing is stored until the visitor answers Google's consent message.
+const CONSENT_REGIONS = ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH'];
+const CONSENT_HEAD = `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500,region:${JSON.stringify(CONSENT_REGIONS)}});gtag('consent','default',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});</script>
+`;
 // AdSense does not allow ads on pages without real content, so these pages load no ad code.
-const NO_ADS = /\/(404|contact|privacy)\.html$/;
+const NO_ADS = /\/(404|contact|privacy|terms)\.html$/;
 const GA_HEAD = CFG.ga4 ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${CFG.ga4}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${CFG.ga4}');</script>
+<script>gtag('js',new Date());gtag('config','${CFG.ga4}');</script>
 ` : '';
 function adSlot(name, cls) {
   const id = (CFG.adSlots || {})[name];
@@ -88,7 +92,7 @@ ${robots ? `<meta name="robots" content="${robots}">\n` : ''}<meta name="theme-c
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800${lang === 'ar' ? '&family=IBM+Plex+Sans+Arabic:wght@500;600;700' : ''}&display=swap" rel="stylesheet">
 ${hreflang(alt)}<link rel="stylesheet" href="/assets/css/site.css?v=${BUILD}">
-${game ? `<link rel="stylesheet" href="/assets/css/game.css?v=${BUILD}">\n` : ''}${kind === 'embed' ? '' : (NO_ADS.test(url) ? '' : ADS_HEAD) + GA_HEAD}${extra}</head>
+${game ? `<link rel="stylesheet" href="/assets/css/game.css?v=${BUILD}">\n` : ''}${kind === 'embed' ? '' : CONSENT_HEAD + (NO_ADS.test(url) ? '' : ADS_HEAD) + GA_HEAD}${extra}</head>
 <body${kind ? ` class="${kind}"` : ''}>
 `;
 }
@@ -118,7 +122,7 @@ function footer(ar) {
   return `<footer class="foot"><div class="wrap foot-grid">
 <div><a class="logo" href="${t.home}">${LOGO}<span>Tappyverse</span></a><p>${t.foot}</p></div>
 ${Object.keys(CATS).map(c => `<div><h2 class="fh">${cname(c, ar)}</h2>${games.filter(x => x.cat === c).map(x => `<a href="${g}/games/${x.slug}/">${esc(ar ? A(x).title : x.title)}</a>`).join('')}</div>`).join('')}
-<div><h2 class="fh">${NAME}</h2><a href="/about.html">${t.about}</a><a href="/contact.html">${t.contact}</a><a href="/privacy.html">${t.privacy}</a><a href="${ar ? '/' : '/ar/'}">${t.lang}</a></div>
+<div><h2 class="fh">${NAME}</h2><a href="/about.html">${t.about}</a><a href="/contact.html">${t.contact}</a><a href="/privacy.html">${t.privacy}</a><a href="/terms.html">${ar ? 'الشروط' : 'Terms'}</a><a href="${ar ? '/' : '/ar/'}">${t.lang}</a></div>
 <div><h2 class="fh">${ar ? 'من مواقعنا الأخرى' : 'From our other sites'}</h2><a href="https://bottomlinecalc.com${g}/">${ar ? 'Bottom Line: حاسبات المال والزكاة' : 'Bottom Line: money and tax calculators'}</a><a href="https://deskwebtools.com${g}/">${ar ? 'DeskWebTools: أدوات مجانية أونلاين' : 'DeskWebTools: free online tools'}</a></div>
 </div><div class="wrap foot-bot"><span>&copy; ${year} ${NAME}</span><a href="#top">${t.top}</a></div></footer>
 <script src="/assets/js/site.js?v=${BUILD}" defer></script>
@@ -187,7 +191,8 @@ w('ar/index.html', homePage(true));
 /* ---------- game pages ---------- */
 function faqs(g, ar) {
   if (ar) return [[`هل ${g.title} مجانية؟`, `نعم. ${g.title} مجانية بالكامل على ${NAME} وتعمل من المتصفح بدون تحميل أو حساب.`], [`هل أقدر ألعب ${g.title} على الموبايل؟`, 'نعم. تعمل على آيفون وأندرويد والتابلت والكمبيوتر.'], ['هل تُحفظ لعبتي؟', 'نعم. تُحفظ اللعبة والإحصاءات تلقائيًا على جهازك، فتكمل من حيث توقفت.']];
-  return g.faq.concat([[`Is ${g.title} free?`, `Yes. ${g.title} is completely free on ${NAME}. It runs in your browser with no download, no account and no in-app purchases.`], [`Can I play ${g.title} on my phone?`, `Yes. ${g.title} works on iPhone, iPad, Android, Chromebooks and computers. Tap the fullscreen button for the biggest board.`], ['Is my game saved?', 'Yes. Your current game and your statistics are saved automatically on your device, so you can close the page and carry on later.']]);
+  // Only each game's own questions: the generic free/phone/saved answers were the same on every page.
+  return g.faq;
 }
 function scripts(g) { return `<script src="/assets/js/play.js?v=${BUILD}"></script>\n${(g.libs || []).map(l => `<script src="/assets/js/${l}.js?v=${BUILD}"></script>\n`).join('')}<script src="/games/${g.slug}/game.js?v=${BUILD}"></script>\n`; }
 function gamePage(g0, ar) {
@@ -218,7 +223,7 @@ ${GUIDES[g.slug] ? `<p class="guide-link"><a href="${pre}/games/${g.slug}/guide/
 </article>
 <aside class="g-side"><h2>${ar ? 'ألعاب مشابهة' : 'You may also like'}</h2>${related.map(r => { const a = ar ? A(r) : r; return `<a class="mini" href="${pre}/games/${r.slug}/"><img src="/assets/img/thumbs/${r.slug}.svg?v=${BUILD}" alt="" width="96" height="72" loading="lazy"><div><b>${esc(a.title)}</b><span>${esc(a.tagline)}</span></div></a>`; }).join('')}${dailies.length ? `<h2>${ar ? 'ألغاز يومية أخرى' : 'More daily puzzles'}</h2>${dailies.map(r => { const a = ar ? A(r) : r; return `<a class="mini" href="${pre}/games/${r.slug}/${r.slug === 'sudoku' ? '#daily' : ''}"><img src="/assets/img/thumbs/${r.slug}.svg?v=${BUILD}" alt="" width="96" height="72" loading="lazy"><div><b>${esc(a.title)}</b><span>${esc(a.tagline)}</span></div></a>`; }).join('')}` : ''}${adSlot('game-sidebar', 'ad-side')}</aside>
 </div>
-<section class="sec"><div class="sec-h"><h2>${L(ar).more}</h2></div><div class="grid">${order.filter(x => x.slug !== g.slug).map(x => card(x, ar)).join('')}</div></section>
+<section class="sec"><div class="sec-h"><h2>${L(ar).more}</h2></div><div class="grid">${order.filter(x => x.slug !== g.slug && !related.includes(x)).sort((a, b) => (b.cat === g.cat) - (a.cat === g.cat)).slice(0, 6).map(x => card(x, ar)).join('')}</div></section>
 </div></main>
 ${scripts(g0)}` + footer(ar);
 }
@@ -310,7 +315,7 @@ function page(file, title, desc, body) {
 page('about.html', 'About', `About ${NAME}: free, carefully made classic games for any device.`, `
 <h1>About ${NAME}</h1>
 <p>${NAME} makes the games people actually play every day (Solitaire, Mahjong, Sudoku, Chess and more) and builds them properly: fast to load, comfortable on a phone, and free.</p>
-<p>Every game is made in-house. We care about clean design, smooth controls, fair deals and small touches like unlimited undo, hints, statistics and automatic saving.</p>
+<p>${NAME} is an independent studio based in Egypt. Every game is designed and programmed in-house, from the card shuffling to the daily puzzle generators. We care about clean design, smooth controls, fair deals and small touches like unlimited undo, hints, statistics and automatic saving.</p>
 <h2>Your data stays with you</h2>
 <p>Your games in progress, statistics and settings are stored on your device in the browser. We don't ask for accounts and nothing is uploaded to us.</p>
 <h2>Our games</h2>
@@ -336,7 +341,7 @@ page('privacy.html', 'Privacy Policy', `Privacy Policy for ${NAME}: what data is
 <h2>Cookies and advertising</h2>
 <p>We use third-party advertising partners, including Google, to show ads. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to this and/or other sites on the Internet.</p>
 <p>You may opt out of personalized advertising by visiting <a href="https://www.google.com/settings/ads" rel="nofollow noopener" target="_blank">Google Ads Settings</a>, or opt out of some third-party vendors' use of cookies for personalized advertising at <a href="https://www.aboutads.info/choices/" rel="nofollow noopener" target="_blank">www.aboutads.info</a>. To learn more, see <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener" target="_blank">how Google uses information from sites that use its services</a>.</p>
-<p>Visitors in the European Economic Area, the UK and Switzerland will be asked for consent before personalized ads or non-essential cookies are used, through a certified consent management platform.</p>
+<p>Visitors in the European Economic Area, the UK and Switzerland are asked for consent before personalized ads or non-essential cookies are used, through Google's certified consent message. Until they answer, Google Consent Mode keeps advertising and analytics cookies switched off.</p>
 <h2>Hosting</h2>
 <p>Our site is hosted on GitHub Pages, which may log technical data such as IP addresses for security and reliability.</p>
 <h2>Analytics</h2>
@@ -349,11 +354,29 @@ ${CFG.ga4 ? `<p>We use Google Analytics to understand how many people visit and 
 <p>We may update this policy from time to time. Changes will be posted on this page with a new "last updated" date.</p>
 <h2>Contact</h2>
 <p>Questions about this policy? Email <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`);
+page('terms.html', 'Terms of Use', `Terms of Use for ${NAME}: the rules for using our free games.`, `
+<h1>Terms of Use</h1>
+<p><em>Last updated: ${updated}</em></p>
+<p>These terms apply when you use ${SITE.replace('https://', '')} and the games on it. By using the site you agree to them.</p>
+<h2>Free to play</h2>
+<p>All games on ${NAME} are free. There are no accounts, purchases or prizes. Scores and statistics are for fun only and have no cash value. Poker Grid uses poker hands only as a scoring puzzle; there is no betting or money of any kind.</p>
+<h2>Your use of the site</h2>
+<p>You may play the games for personal, non-commercial use. Please don't copy, resell or re-host the games or their code, try to break or overload the site, or use bots to interact with ads or pages.</p>
+<h2>Embedding</h2>
+<p>You may embed a game on your own website with its <code>embed.html</code> address in an iframe, as long as the link back to ${NAME} stays visible.</p>
+<h2>Content and trademarks</h2>
+<p>The games, artwork and text on ${NAME} are our own work. Classic games such as Solitaire, Sudoku and Chess are traditional game types; our versions are written from scratch and are not affiliated with any other game publisher.</p>
+<h2>Advertising</h2>
+<p>The site is paid for by ads from Google and its partners. How ads and cookies work is explained in our <a href="/privacy.html">Privacy Policy</a>.</p>
+<h2>No warranty</h2>
+<p>We work hard to keep the games running smoothly, but the site is provided "as is" and may sometimes be unavailable. Saved games live in your browser and can be lost if you clear your browser data.</p>
+<h2>Changes and contact</h2>
+<p>We may update these terms and will post the new version here. Questions? Use our <a href="/contact.html">contact page</a>.</p>`);
 w('404.html', head({ title: `Page not found | ${NAME}`, desc: 'This page could not be found.', url: SITE + '/404.html', image: SITE + '/assets/img/og/home.png', robots: 'noindex' }) + header('', false) +
   `<main id="top"><div class="wrap"><article class="page center"><h1>Page not found</h1><p>That page doesn't exist, but there are plenty of games that do.</p><p><a class="btn primary" href="/">${ic('play')} Browse games</a></p></article><div class="grid">${order.slice(0, 4).map(g => card(g, false)).join('')}</div></div></main>\n` + footer(false));
 
 /* ---------- meta files ---------- */
-const urls = ['/', ...Object.keys(CATS).map(c => catUrl(c)), ...games.map(g => `/games/${g.slug}/`), '/about.html', '/contact.html', '/privacy.html',
+const urls = ['/', ...Object.keys(CATS).map(c => catUrl(c)), ...games.map(g => `/games/${g.slug}/`), '/about.html', '/contact.html', '/privacy.html', '/terms.html',
   '/ar/', ...Object.keys(CATS).map(c => catUrl(c, true)), ...games.map(g => `/ar/games/${g.slug}/`),
   ...games.filter(g => GUIDES[g.slug]).flatMap(g => [`/games/${g.slug}/guide/`, `/ar/games/${g.slug}/guide/`])];
 w('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${updated}</lastmod><changefreq>${u === '/' || u === '/ar/' ? 'daily' : 'weekly'}</changefreq><priority>${u === '/' ? '1.0' : u.includes('/games/') || u === '/ar/' ? '0.9' : u.endsWith('-games/') ? '0.8' : '0.4'}</priority></url>`).join('\n')}\n</urlset>\n`);

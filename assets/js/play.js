@@ -71,7 +71,7 @@
       var run = function () { var d = adPending || done; adPending = null; d(); };
       var type = adStarted ? 'next' : 'start'; adStarted = true;
       if (PORTAL && PORTAL.interstitial) { adBusy = true; var f = false; PORTAL.interstitial(function () { if (f) return; f = true; adBusy = false; run(); }); return; }
-      if (typeof window.adBreak !== 'function') return done();
+      if (!PORTAL || typeof window.adBreak !== 'function') return done(); // own site: no in-game ad breaks
       var fin = false, finish = function () { if (fin) return; fin = true; adBusy = false; run(); };
       adBusy = true;
       try {
@@ -82,7 +82,7 @@
     // Rewarded: granted() if the player watched; when no ad is available we stay generous and grant anyway.
     reward: function (name, granted, denied) {
       if (PORTAL && PORTAL.rewarded) { var f = false; PORTAL.rewarded(function () { if (f) return; f = true; granted(); }, function () { if (f) return; f = true; granted(); }); return; }
-      if (typeof window.adBreak !== 'function') return granted();
+      if (!PORTAL || typeof window.adBreak !== 'function') return granted(); // own site: extra hints are free
       var given = false, offered = false;
       try {
         window.adBreak({
@@ -99,9 +99,9 @@
 
   /* ---------- text ---------- */
   var T = AR ? {
-    time: 'الوقت', moves: 'الحركات', score: 'النقاط', newGame: 'لعبة جديدة', undo: 'تراجع', hint: 'تلميح', won: 'فزت!', played: 'لعبت', wins: 'فوز', rate: 'نسبة الفوز', best: 'أفضل وقت', streak: 'سلسلة', again: 'لعبة جديدة', cancel: 'إلغاء', confirmNew: 'بدء لعبة جديدة؟ ستُحتسب هذه اللعبة كخسارة.', start: 'ابدأ', noHint: 'لا توجد حركات مفيدة. جرّب سحب ورقة.', watch: 'شاهد إعلانًا لتحصل على 3 تلميحات', settings: 'الإعدادات', close: 'إغلاق'
+    time: 'الوقت', moves: 'الحركات', score: 'النقاط', newGame: 'لعبة جديدة', undo: 'تراجع', hint: 'تلميح', won: 'فزت!', played: 'لعبت', wins: 'فوز', rate: 'نسبة الفوز', best: 'أفضل وقت', streak: 'سلسلة', again: 'لعبة جديدة', cancel: 'إلغاء', confirmNew: 'بدء لعبة جديدة؟ ستُحتسب هذه اللعبة كخسارة.', start: 'ابدأ', noHint: 'لا توجد حركات مفيدة. جرّب سحب ورقة.', watch: 'شاهد إعلانًا لتحصل على 3 تلميحات', more: 'هل تريد 3 تلميحات أخرى؟', settings: 'الإعدادات', close: 'إغلاق'
   } : {
-    time: 'Time', moves: 'Moves', score: 'Score', newGame: 'New game', undo: 'Undo', hint: 'Hint', won: 'You won!', played: 'Played', wins: 'Won', rate: 'Win rate', best: 'Best time', streak: 'Streak', again: 'New game', cancel: 'Cancel', confirmNew: 'Start a new game? This one will count as a loss.', start: 'Start', noHint: 'No helpful moves. Try drawing a card.', watch: 'Watch an ad for 3 more hints', settings: 'Settings', close: 'Close'
+    time: 'Time', moves: 'Moves', score: 'Score', newGame: 'New game', undo: 'Undo', hint: 'Hint', won: 'You won!', played: 'Played', wins: 'Won', rate: 'Win rate', best: 'Best time', streak: 'Streak', again: 'New game', cancel: 'Cancel', confirmNew: 'Start a new game? This one will count as a loss.', start: 'Start', noHint: 'No helpful moves. Try drawing a card.', watch: 'Watch an ad for 3 more hints', more: 'Want 3 more hints?', settings: 'Settings', close: 'Close'
   };
   TV.T = T;
 
@@ -245,7 +245,7 @@
     /* hints: a few free per game, more for a rewarded ad */
     s.useHint = function (fn) {
       if (s.hintsLeft > 0) { s.hintsLeft--; fn(); s.syncHint(); return; }
-      s.modal({ icon: '💡', title: T.hint, body: '<p>' + T.watch + '</p>', buttons: [{ label: T.cancel }, { label: '▶ ' + T.hint + ' ×3', primary: true, onClick: function () { TV.ads.reward(o.slug + '-hints', function () { s.hintsLeft = 3; s.syncHint(); fn(); s.hintsLeft--; s.syncHint(); }); } }] });
+      s.modal({ icon: '💡', title: T.hint, body: '<p>' + (PORTAL ? T.watch : T.more) + '</p>', buttons: [{ label: T.cancel }, { label: '▶ ' + T.hint + ' ×3', primary: true, onClick: function () { TV.ads.reward(o.slug + '-hints', function () { s.hintsLeft = 3; s.syncHint(); fn(); s.hintsLeft--; s.syncHint(); }); } }] });
     };
     s.syncHint = function () { var b = btns.hint; if (!b) return; var n = b.querySelector('i') || TV.el('i'); n.textContent = s.hintsLeft > 9 ? '' : s.hintsLeft; if (!n.parentNode) b.appendChild(n); };
 
