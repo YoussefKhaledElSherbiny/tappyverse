@@ -172,7 +172,7 @@
     var stats = s.stats();
     var buttons = [{ label: T.newGame, primary: revived, onClick: function () { s.recordLoss(); s._dirty = false; s.newGame(true); } }];
     if (!revived) buttons.push({ label: '▶ ' + (AR ? 'تابع' : 'Continue'), primary: true, onClick: function () { TV.ads.reward('block-puzzle-continue', revive, checkOverAgain); } });
-    s.modal({ icon: score >= best && score > 0 ? '🏆' : '🧩', title: AR ? 'لا مكان للقطع' : 'No more space', body: '<div class="gs-winrow"><div><span>' + (AR ? 'النتيجة' : 'Score') + '</span><b>' + score + '</b></div><div><span>' + (AR ? 'الأفضل' : 'Best') + '</span><b>' + best + '</b></div></div>' + (!revived ? '<p>' + (AR ? 'شاهد إعلانًا قصيرًا لتفريغ وسط اللوحة والمتابعة.' : 'Watch a short ad to clear the middle of the board and keep going.') + '</p>' : ''), buttons: buttons });
+    s.modal({ icon: score >= best && score > 0 ? '🏆' : '🧩', title: AR ? 'لا مكان للقطع' : 'No more space', body: '<div class="gs-winrow"><div><span>' + (AR ? 'النتيجة' : 'Score') + '</span><b>' + score + '</b></div><div><span>' + (AR ? 'الأفضل' : 'Best') + '</span><b>' + best + '</b></div></div>' + (!revived ? '<p>' + (window.TV_PORTAL ? (AR ? 'شاهد إعلانًا قصيرًا لتفريغ وسط اللوحة والمتابعة.' : 'Watch a short ad to clear the middle of the board and keep going.') : (AR ? 'يمكنك مرة واحدة في كل لعبة تفريغ وسط اللوحة والمتابعة.' : 'Once per game you can clear the middle of the board and keep going.')) + '</p>' : ''), buttons: buttons });
     void stats;
   }
   function checkOverAgain() { over = false; checkOver(); }

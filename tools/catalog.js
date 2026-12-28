@@ -89,7 +89,7 @@ module.exports = [
       'The game ends when none of the remaining pieces fit.'
     ],
     tips: ['Keep space for the big pieces: the 3×3 square and the 5-long bars are the ones that end games.', 'Build along the edges and corners and keep the middle open.', 'Multi-line clears are worth far more than single lines.', 'If a piece only fits in one spot, place it before the board fills up.'],
-    faq: [['Is there a time limit?', 'No. Take as long as you like for each move.'], ['How do I get a high score?', 'Clear two or more lines at once and keep clearing on consecutive moves. A full board clear adds 300 points.'], ['Can I continue after a game over?', 'Once per game you can watch a short ad to clear the middle of the board and keep playing.']]
+    faq: [['Is there a time limit?', 'No. Take as long as you like for each move.'], ['How do I get a high score?', 'Clear two or more lines at once and keep clearing on consecutive moves. A full board clear adds 300 points.'], ['Can I continue after a game over?', 'Yes, once per game. Continue clears the middle of the board so you can keep playing.']]
   },
   {
     slug: 'daily-word', title: 'Daily Word', cat: 'Puzzle', acc: '#16a36a', badge: 'Daily',

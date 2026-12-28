@@ -74,7 +74,7 @@ module.exports = {
       { h: 'The rules', ol: [`You get three pieces at a time. Drag any of them onto the board. Pieces cannot be rotated.`, `When a row or a column is completely filled, it clears.`, `When all three pieces are placed, you get three new ones.`, `The game ends when none of your remaining pieces fit anywhere on the board.`] },
       { h: 'Scoring', p: [`Clearing lines with one piece scores 10 × lines × lines: 10 points for one line, 40 for two at once and 90 for three. Clearing on back-to-back moves builds a combo, and each extra move in a row adds half again to the multiplier, so the second clear in a row scores 1.5 times, the third twice, and so on. Emptying the whole board adds a 300-point bonus. There is no time limit.`] },
       { h: 'Strategy', ol: [`Always keep room for the big pieces. The 3×3 square and the five-long bars are the pieces that end games. Before every placement, ask whether a 3×3 would still fit somewhere.`, `Fill from the edges and corners. Keep the middle of the board open, because a piece in the middle touches more lines and leaves awkward holes.`, `Avoid single-cell holes. A one-square gap surrounded by filled cells can only be filled by the single-square piece, which may not come for a long time.`, `Set up multi-line clears. Fill two neighbouring rows almost to the end with the same gap, then drop one piece to clear both.`, `Place awkward pieces first. If one of your three pieces only fits in one place, place it before the others take that space.`, `Keep the combo going when you can, but not at any cost. A combo that leaves the board cramped is not worth it.`] },
-      { h: 'Continue after game over', p: [`Once per game you can watch a short ad to clear the middle of the board and keep playing. It is optional.`] }
+      { h: 'Continue after game over', p: [`Once per game you can press Continue to clear the middle of the board and keep playing. It is free and optional, and your score carries on from where it was.`] }
     ]
   },
   'daily-word': {
@@ -199,3 +199,7 @@ module.exports = {
     ]
   }
 };
+
+// Worked examples and common mistakes for the shorter guides
+const MORE = require('./guides-more.js').en;
+for (const k in MORE) module.exports[k].sections.push(...MORE[k]);
