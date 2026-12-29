@@ -10,6 +10,7 @@ const EMAIL = 'youssefsherbiny199@gmail.com';
 const games = require('./catalog.js');
 const AR = require('./catalog-ar.js');
 const GUIDES = require('./guides.js'), GUIDES_AR = require('./guides-ar.js'), CAT_GUIDE = require('./cat-guides.js');
+const ARTICLES = require('./articles.js');
 const CLIENT = (CFG.adsenseClient || '').trim();
 const BUILD = Date.now().toString(36);
 const year = new Date().getFullYear(), updated = new Date().toISOString().slice(0, 10);
@@ -56,6 +57,7 @@ const ICON = {
   Puzzle: '<path d="M9 3h3a2 2 0 1 1 4 0h3v5a2 2 0 1 0 0 4v7h-5a2 2 0 1 0-4 0H5v-5a2 2 0 1 0 0-4V3z"/>',
   Board: '<path d="M9 20h6M10 17h4l1-6h-6zM12 11V7M10 5h4M12 3v4"/>',
   daily: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  article: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', save: '<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>', shield: '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/>',
   play: '<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'
@@ -111,6 +113,7 @@ function header(active, ar, alt = '/') {
 <nav class="nav" id="nav" aria-label="Main">
 ${Object.keys(CATS).map(c => `<a href="${catUrl(c, ar)}"${active === c ? ' aria-current="page"' : ''}>${ic(c)}${cname(c, ar)}</a>`).join('')}
 <a href="${t.home}#daily">${ic('daily')}${ar ? 'اليومي' : 'Daily'}</a>
+<a href="${ar ? '/ar' : ''}/articles/"${active === 'articles' ? ' aria-current="page"' : ''}>${ic('article')}${ar ? 'مقالات' : 'Articles'}</a>
 </nav>
 <a class="lang" href="${ar ? alt : '/ar' + alt}" hreflang="${ar ? 'en' : 'ar'}" lang="${ar ? 'en' : 'ar'}" aria-label="${t.lang}">${ic('globe')}<span>${t.lang}</span></a>
 <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="nav" aria-label="${t.menu}">${ic('menu')}</button>
@@ -122,7 +125,7 @@ function footer(ar) {
   return `<footer class="foot"><div class="wrap foot-grid">
 <div><a class="logo" href="${t.home}">${LOGO}<span>Tappyverse</span></a><p>${t.foot}</p></div>
 ${Object.keys(CATS).map(c => `<div><h2 class="fh">${cname(c, ar)}</h2>${games.filter(x => x.cat === c).map(x => `<a href="${g}/games/${x.slug}/">${esc(ar ? A(x).title : x.title)}</a>`).join('')}</div>`).join('')}
-<div><h2 class="fh">${NAME}</h2><a href="/about.html">${t.about}</a><a href="/contact.html">${t.contact}</a><a href="/privacy.html">${t.privacy}</a><a href="/terms.html">${ar ? 'الشروط' : 'Terms'}</a><a href="${ar ? '/' : '/ar/'}">${t.lang}</a></div>
+<div><h2 class="fh">${NAME}</h2><a href="${g}/articles/">${ar ? 'المقالات' : 'Articles'}</a><a href="/about.html">${t.about}</a><a href="/contact.html">${t.contact}</a><a href="/privacy.html">${t.privacy}</a><a href="/terms.html">${ar ? 'الشروط' : 'Terms'}</a><a href="${ar ? '/' : '/ar/'}">${t.lang}</a></div>
 <div><h2 class="fh">${ar ? 'من مواقعنا الأخرى' : 'From our other sites'}</h2><a href="https://bottomlinecalc.com${g}/">${ar ? 'Bottom Line: حاسبات المال والزكاة' : 'Bottom Line: money and tax calculators'}</a><a href="https://deskwebtools.com${g}/">${ar ? 'DeskWebTools: أدوات مجانية أونلاين' : 'DeskWebTools: free online tools'}</a></div>
 </div><div class="wrap foot-bot"><span>&copy; ${year} ${NAME}</span><a href="#top">${t.top}</a></div></footer>
 <script src="/assets/js/site.js?v=${BUILD}" defer></script>
@@ -137,6 +140,11 @@ function card(g, ar, big) {
 <div class="gmeta"><h3>${esc(a.title)}</h3><p>${esc(a.tagline)}</p><span class="gcat">${cname(g.cat, ar)}</span></div></a>`;
 }
 const order = ['solitaire', 'mahjong', 'sudoku', 'poker-grid', 'spider-solitaire', 'chess', 'number-crunch', 'paint-spill', 'hidden-pixels', 'pipe-turn', 'star-grid', 'glow-grid', 'tile-shift', 'tube-sort', 'sun-moon', 'block-puzzle', 'freecell', 'daily-word'].map(gm).filter(Boolean).concat(games.filter(g => !['solitaire', 'mahjong', 'sudoku', 'poker-grid', 'spider-solitaire', 'chess', 'number-crunch', 'paint-spill', 'hidden-pixels', 'pipe-turn', 'star-grid', 'glow-grid', 'tile-shift', 'tube-sort', 'sun-moon', 'block-puzzle', 'freecell', 'daily-word'].includes(g.slug)));
+
+/* ---------- article links, used on the homepage, game pages and guides ---------- */
+const artUrl = (a, ar) => `${ar ? '/ar' : ''}/articles/${a.slug}/`;
+const articleCard = (a, ar) => { const x = a[ar ? 'ar' : 'en']; return `<a class="cat" href="${artUrl(a, ar)}"><b>${esc(x.h1)}</b><span>${esc(x.short)}</span></a>`; };
+const articleLinks = (slug, ar) => ARTICLES.filter(a => a.game === slug).map(a => `<p class="guide-link"><a href="${artUrl(a, ar)}">${esc(a[ar ? 'ar' : 'en'].h1)} ${ar ? '←' : '→'}</a></p>\n`).join('');
 
 /* ---------- homepage (en + ar) ---------- */
 function homePage(ar) {
@@ -179,6 +187,7 @@ ${adSlot('home-banner', 'ad-wide')}
 <a class="dcard" href="${pre}/games/tube-sort/" style="--c:#7c3aed"><img src="/assets/img/thumbs/tube-sort.svg?v=${BUILD}" alt="" width="400" height="300" loading="lazy"><div><span class="kicker" data-off="20801">${ar ? 'اليوم' : 'Today'}</span><h3>${esc(T(gm('tube-sort')))}</h3><p>${ar ? 'رتّب الألوان في الأنابيب بأقل عدد من الحركات.' : 'Sort the coloured balls into tubes in the fewest pours.'}</p><span class="btn sm">${ar ? 'العب' : 'Play'}</span></div></a>
 <a class="dcard" href="${pre}/games/sun-moon/" style="--c:#d97706"><img src="/assets/img/thumbs/sun-moon.svg?v=${BUILD}" alt="" width="400" height="300" loading="lazy"><div><span class="kicker" data-off="20801">${ar ? 'اليوم' : 'Today'}</span><h3>${esc(T(gm('sun-moon')))}</h3><p>${ar ? 'املأ الشبكة بالشموس والأقمار بالمنطق وحده.' : 'Fill the grid with suns and moons using logic alone.'}</p><span class="btn sm">${ar ? 'العب' : 'Play'}</span></div></a>
 </div></section>
+<section class="sec"><div class="sec-h"><h2>${ar ? 'اختبارات ومقالات' : 'Tests and articles'}</h2><p><a href="${pre}/articles/">${ar ? 'كل المقالات ←' : 'All articles →'}</a></p></div><div class="cats">${ARTICLES.slice(0, 3).map(a => articleCard(a, ar)).join('')}</div></section>
 <section class="sec"><div class="sec-h"><h2>${t.cats}</h2></div><div class="cats">${Object.keys(CATS).map(c => `<a class="cat" href="${catUrl(c, ar)}"><span class="cat-ic">${ic(c)}</span><b>${cname(c, ar)}</b><span>${games.filter(g => g.cat === c).map(T).join(' · ')}</span></a>`).join('')}</div></section>
 <section class="seo">${ar ? `<h2>ألعاب كلاسيكية مجانية أونلاين</h2><p>${NAME} يجمع أشهر الألعاب الكلاسيكية في نسخ حديثة ونظيفة: <a href="/ar/games/solitaire/">سوليتير</a>، <a href="/ar/games/spider-solitaire/">سوليتير العنكبوت</a>، <a href="/ar/games/freecell/">فري سيل</a>، <a href="/ar/games/mahjong/">ماهجونغ</a>، <a href="/ar/games/sudoku/">سودوكو</a>، <a href="/ar/games/block-puzzle/">لعبة البلوكات</a>، <a href="/ar/games/daily-word/">كلمة اليوم</a> و<a href="/ar/games/chess/">الشطرنج</a>. كلها مجانية وتعمل على الموبايل والكمبيوتر.</p>`
   : `<h2>Free classic games, made properly</h2><p>${NAME} brings the world's favorite casual games together in clean, modern versions: <a href="/games/solitaire/">Klondike Solitaire</a>, <a href="/games/spider-solitaire/">Spider Solitaire</a> and <a href="/games/freecell/">FreeCell</a> for card players, <a href="/games/mahjong/">Mahjong Solitaire</a>, <a href="/games/sudoku/">Sudoku</a> and <a href="/games/block-puzzle/">Block Puzzle</a> for puzzle fans, a <a href="/games/daily-word/">Daily Word</a> game, and <a href="/games/chess/">Chess against the computer</a>. Every game has undo, hints, statistics and automatic saving.</p><h2>Play anywhere, no download</h2><p>All games run in the browser on iPhone, Android, tablets, Chromebooks and computers, and work offline once opened. There are no accounts and nothing to install. Your progress and statistics stay on your device.</p>`}</section>
@@ -219,7 +228,7 @@ ${adSlot('game-below', 'ad-wide')}
 <h2>${ar ? 'عن اللعبة' : `About ${esc(g0.long || g.title)}`}</h2><p>${esc(g.desc)}</p>
 <h2>${ar ? 'طريقة اللعب' : `How to play ${esc(g.title)}`}</h2><ol class="steps">${g.how.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
 <h2>${ar ? 'نصائح' : 'Tips to win more'}</h2><ul class="tips">${g.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-${GUIDES[g.slug] ? `<p class="guide-link"><a href="${pre}/games/${g.slug}/guide/">${ar ? `الدليل الكامل: قواعد ${esc(g.title)} واستراتيجية الفوز` : `Full guide: ${esc(g0.long || g.title)} rules and strategy`} →</a></p>\n` : ''}<h2>${ar ? 'أسئلة شائعة' : 'Frequently asked questions'}</h2><div class="faq">${faq.map(q => `<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('')}</div>
+${GUIDES[g.slug] ? `<p class="guide-link"><a href="${pre}/games/${g.slug}/guide/">${ar ? `الدليل الكامل: قواعد ${esc(g.title)} واستراتيجية الفوز` : `Full guide: ${esc(g0.long || g.title)} rules and strategy`} →</a></p>\n` : ''}${articleLinks(g.slug, ar)}<h2>${ar ? 'أسئلة شائعة' : 'Frequently asked questions'}</h2><div class="faq">${faq.map(q => `<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('')}</div>
 </article>
 <aside class="g-side"><h2>${ar ? 'ألعاب مشابهة' : 'You may also like'}</h2>${related.map(r => { const a = ar ? A(r) : r; return `<a class="mini" href="${pre}/games/${r.slug}/"><img src="/assets/img/thumbs/${r.slug}.svg?v=${BUILD}" alt="" width="96" height="72" loading="lazy"><div><b>${esc(a.title)}</b><span>${esc(a.tagline)}</span></div></a>`; }).join('')}${dailies.length ? `<h2>${ar ? 'ألغاز يومية أخرى' : 'More daily puzzles'}</h2>${dailies.map(r => { const a = ar ? A(r) : r; return `<a class="mini" href="${pre}/games/${r.slug}/${r.slug === 'sudoku' ? '#daily' : ''}"><img src="/assets/img/thumbs/${r.slug}.svg?v=${BUILD}" alt="" width="96" height="72" loading="lazy"><div><b>${esc(a.title)}</b><span>${esc(a.tagline)}</span></div></a>`; }).join('')}` : ''}${adSlot('game-sidebar', 'ad-side')}</aside>
 </div>
@@ -261,7 +270,7 @@ ${adSlot('guide-top', 'ad-wide')}
 <div class="g-body">
 <article class="g-text">
 ${body}
-<p class="guide-link"><a href="${pre}/games/${g0.slug}/">${ar ? `العب ${esc(g.title)} مجانًا ←` : `Play ${esc(g.title)} free →`}</a></p>
+${articleLinks(g0.slug, ar)}<p class="guide-link"><a href="${pre}/games/${g0.slug}/">${ar ? `العب ${esc(g.title)} مجانًا ←` : `Play ${esc(g.title)} free →`}</a></p>
 </article>
 <aside class="g-side"><h2>${ar ? 'أدلة أخرى' : 'More guides'}</h2>${others.slice(0, 6).map(r => { const a = ar ? A(r) : r; return `<a class="mini" href="${pre}/games/${r.slug}/guide/"><img src="/assets/img/thumbs/${r.slug}.svg?v=${BUILD}" alt="" width="96" height="72" loading="lazy"><div><b>${esc((ar ? GUIDES_AR : GUIDES)[r.slug].name)}</b><span>${ar ? 'القواعد والاستراتيجية' : 'Rules and strategy'}</span></div></a>`; }).join('')}${adSlot('game-sidebar', 'ad-side')}</aside>
 </div>
@@ -272,6 +281,44 @@ games.filter(g => GUIDES[g.slug] && GUIDES_AR[g.slug]).forEach(g => {
   w(`games/${g.slug}/guide/index.html`, guidePage(g, false));
   w(`ar/games/${g.slug}/guide/index.html`, guidePage(g, true));
 });
+
+/* ---------- articles: /articles/ and /articles/<slug>/ ---------- */
+function articlePage(a, ar) {
+  const x = a[ar ? 'ar' : 'en'], g0 = gm(a.game), g = ar ? A(g0) : g0, pre = ar ? '/ar' : '', url = SITE + artUrl(a, ar), img = `${SITE}/assets/img/og/${a.game}.png`;
+  const when = new Date(a.date + 'T12:00:00Z').toLocaleDateString(ar ? 'ar-EG-u-nu-latn' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+  const lds = [
+    { '@context': 'https://schema.org', '@type': 'Article', headline: x.h1, description: x.desc, inLanguage: ar ? 'ar' : 'en', url, mainEntityOfPage: url, image: img, datePublished: a.date, dateModified: a.updated || a.date, author: { '@type': 'Organization', name: NAME, url: SITE + '/about.html' }, publisher: { '@type': 'Organization', name: NAME, logo: { '@type': 'ImageObject', url: `${SITE}/assets/img/icon-512.png` } } },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: ar ? 'الرئيسية' : 'Home', item: SITE + pre + '/' }, { '@type': 'ListItem', position: 2, name: ar ? 'المقالات' : 'Articles', item: `${SITE}${pre}/articles/` }, { '@type': 'ListItem', position: 3, name: x.h1, item: url }] }
+  ];
+  const more = ARTICLES.filter(o => o !== a).slice(0, 5);
+  return head({ lang: ar ? 'ar' : 'en', alt: artUrl(a), title: `${x.title} | ${NAME}`, desc: x.desc, url, image: img, extra: lds.map(o => `<script type="application/ld+json">${JSON.stringify(o)}</script>\n`).join('') }) + header('articles', ar, artUrl(a)) + `<main id="top"><div class="wrap">
+<div class="g-head"><nav class="crumbs"><a href="${pre}/">${ar ? 'الرئيسية' : 'Home'}</a><span>›</span><a href="${pre}/articles/">${ar ? 'المقالات' : 'Articles'}</a></nav>
+<h1>${esc(x.h1)}</h1><p class="lede"><time datetime="${a.date}">${when}</time></p></div>
+<div class="g-body">
+<article class="g-text">
+${x.html}
+</article>
+<aside class="g-side"><h2>${ar ? 'العب الآن' : 'Play it now'}</h2><a class="mini" href="${pre}/games/${g0.slug}/"><img src="/assets/img/thumbs/${g0.slug}.svg?v=${BUILD}" alt="" width="96" height="72" loading="lazy"><div><b>${esc(g.title)}</b><span>${esc(g.tagline)}</span></div></a>
+<h2>${ar ? 'مقالات أخرى' : 'More articles'}</h2>${more.map(o => `<a class="mini" href="${artUrl(o, ar)}"><img src="/assets/img/thumbs/${o.game}.svg?v=${BUILD}" alt="" width="96" height="72" loading="lazy"><div><b>${esc(o[ar ? 'ar' : 'en'].title)}</b></div></a>`).join('')}${adSlot('game-sidebar', 'ad-side')}</aside>
+</div>
+</div></main>
+` + footer(ar);
+}
+function articleIndex(ar) {
+  const pre = ar ? '/ar' : '', url = `${SITE}${pre}/articles/`, h1 = ar ? 'اختبارات ومقالات عن الألعاب' : 'Game Tests and Articles';
+  const intro = ar ? 'أسئلة يطرحها اللاعبون فعلًا، نجيب عنها بالاختبار. نكتب برامج تلعب آلاف الألعاب بنفس قواعد ألعابنا، ثم نشرح النتائج بكلام بسيط.' : 'Real questions players ask, answered by testing. We write programs that play thousands of games by the same rules as ours, then explain the results in plain words.';
+  const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: h1, url, description: intro, mainEntity: { '@type': 'ItemList', itemListElement: ARTICLES.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + artUrl(a, ar), name: a[ar ? 'ar' : 'en'].h1 })) } };
+  return head({ lang: ar ? 'ar' : 'en', alt: '/articles/', title: `${h1} | ${NAME}`, desc: intro, url, image: SITE + '/assets/img/og/home.png', extra: `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n` }) + header('articles', ar, '/articles/') + `<main id="top"><div class="wrap">
+<section class="cat-hero"><span class="cat-ic">${ic('article')}</span><h1>${h1}</h1><p>${intro}</p></section>
+<div class="cats">${ARTICLES.map(a => articleCard(a, ar)).join('')}</div>
+<section class="sec"><div class="sec-h"><h2>${L(ar).all}</h2></div><div class="grid">${order.slice(0, 6).map(g => card(g, ar)).join('')}</div></section>
+</div></main>
+` + footer(ar);
+}
+for (const ar of [false, true]) {
+  w(`${ar ? 'ar/' : ''}articles/index.html`, articleIndex(ar));
+  ARTICLES.forEach(a => w(`${ar ? 'ar/' : ''}articles/${a.slug}/index.html`, articlePage(a, ar)));
+}
 
 /* ---------- category pages ---------- */
 function catPage(c, ar) {
@@ -378,8 +425,9 @@ w('404.html', head({ title: `Page not found | ${NAME}`, desc: 'This page could n
 /* ---------- meta files ---------- */
 const urls = ['/', ...Object.keys(CATS).map(c => catUrl(c)), ...games.map(g => `/games/${g.slug}/`), '/about.html', '/contact.html', '/privacy.html', '/terms.html',
   '/ar/', ...Object.keys(CATS).map(c => catUrl(c, true)), ...games.map(g => `/ar/games/${g.slug}/`),
-  ...games.filter(g => GUIDES[g.slug]).flatMap(g => [`/games/${g.slug}/guide/`, `/ar/games/${g.slug}/guide/`])];
-w('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${updated}</lastmod><changefreq>${u === '/' || u === '/ar/' ? 'daily' : 'weekly'}</changefreq><priority>${u === '/' ? '1.0' : u.includes('/games/') || u === '/ar/' ? '0.9' : u.endsWith('-games/') ? '0.8' : '0.4'}</priority></url>`).join('\n')}\n</urlset>\n`);
+  ...games.filter(g => GUIDES[g.slug]).flatMap(g => [`/games/${g.slug}/guide/`, `/ar/games/${g.slug}/guide/`]),
+  '/articles/', '/ar/articles/', ...ARTICLES.flatMap(a => [artUrl(a), artUrl(a, true)])];
+w('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${updated}</lastmod><changefreq>${u === '/' || u === '/ar/' ? 'daily' : 'weekly'}</changefreq><priority>${u === '/' ? '1.0' : u.includes('/games/') || u.includes('/articles/') || u === '/ar/' ? '0.9' : u.endsWith('-games/') ? '0.8' : '0.4'}</priority></url>`).join('\n')}\n</urlset>\n`);
 w('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 w('manifest.webmanifest', JSON.stringify({
   name: `${NAME} — Classic Games`, short_name: NAME, description: 'Solitaire, Mahjong, Sudoku, Chess and more. Free, instant, offline.',
@@ -403,4 +451,4 @@ self.addEventListener('fetch', e => {
 });
 `);
 w('.nojekyll', '');
-console.log('Built', games.length, 'games (+ Arabic),', Object.keys(CATS).length, 'categories,', Object.keys(MOVED).length, 'redirects' + (CLIENT ? ', AdSense ON' : ''));
+console.log('Built', games.length, 'games (+ Arabic),', Object.keys(CATS).length, 'categories,', Object.keys(MOVED).length, 'redirects,', ARTICLES.length, 'articles' + (CLIENT ? ', AdSense ON' : ''));
