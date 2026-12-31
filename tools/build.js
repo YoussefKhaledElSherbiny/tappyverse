@@ -199,6 +199,7 @@ w('ar/index.html', homePage(true));
 
 /* ---------- game pages ---------- */
 function faqs(g, ar) {
+  if (ar && AR.games[g.slug] && AR.games[g.slug].faq) return AR.games[g.slug].faq;
   if (ar) return [[`هل ${g.title} مجانية؟`, `نعم. ${g.title} مجانية بالكامل على ${NAME} وتعمل من المتصفح بدون تحميل أو حساب.`], [`هل أقدر ألعب ${g.title} على الموبايل؟`, 'نعم. تعمل على آيفون وأندرويد والتابلت والكمبيوتر.'], ['هل تُحفظ لعبتي؟', 'نعم. تُحفظ اللعبة والإحصاءات تلقائيًا على جهازك، فتكمل من حيث توقفت.']];
   // Only each game's own questions: the generic free/phone/saved answers were the same on every page.
   return g.faq;
