@@ -13,10 +13,10 @@ module.exports = {
   // Display ad unit IDs (the numeric data-ad-slot values from AdSense → Ads → By ad unit).
   // Leave one empty to keep that slot hidden. Auto ads also work with no units at all.
   adSlots: {
-    'home-banner': '',   // homepage, under the games grid (responsive)
-    'game-below': '',    // under every game (responsive)
-    'game-sidebar': '',  // next to every game (300x250)
-    'category-banner': '' // category pages (responsive)
+    'home-banner': '9813232525',   // homepage, under the games grid (responsive)
+    'game-below': '9482205821',    // under every game (responsive)
+    'game-sidebar': '9502241334',  // next to every game (300x250)
+    'category-banner': '6357203243' // category pages (responsive)
   },
 
   // Minimum time between H5 interstitials. AdSense paces them anyway; '30s' to '60s' is typical.

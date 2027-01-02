@@ -68,8 +68,15 @@ const ic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const hreflang = alt => alt ? `<link rel="alternate" hreflang="en" href="${SITE}${alt}">\n<link rel="alternate" hreflang="ar" href="${SITE}/ar${alt}">\n<link rel="alternate" hreflang="x-default" href="${SITE}${alt}">\n` : '';
 // Titles over 60 characters get cut off in search results: drop the least useful part first.
 const fitTitle = t => [t, t.replace(', No Download', ''), t.replace(', No Download', '').replace(` | ${NAME}`, '')].find(x => x.length <= 60) || t.replace(` | ${NAME}`, '');
+const fitDesc = d => {
+  d = String(d || '').replace(/\s+/g, ' ').trim();
+  if (d.length <= 158) return d;
+  const cut = d.slice(0, 155), dot = cut.lastIndexOf('.');
+  return dot >= 95 ? cut.slice(0, dot + 1) : cut.replace(/\s\S*$/, '') + '…';
+};
 function head({ title, desc, url, image, extra = '', kind = '', lang = 'en', alt = '', game = false, robots = '' }) {
   title = fitTitle(title);
+  desc = fitDesc(desc);
   return `<!doctype html>
 <html lang="${lang}"${lang === 'ar' ? ' dir="rtl"' : ''}>
 <head>
@@ -155,7 +162,7 @@ function homePage(ar) {
   const sol = gm('solitaire'), mj = gm('mahjong');
   return head({
     lang: ar ? 'ar' : 'en', alt: '/',
-    title: ar ? `${NAME} — سوليتير، ماهجونغ، سودوكو وشطرنج مجانًا أونلاين` : `${NAME} — Free Solitaire, Mahjong, Sudoku & Chess Online`,
+    title: ar ? `${NAME} — سوليتير، ماهجونغ، سودوكو وشطرنج مجانًا أونلاين` : `${NAME} — Free Solitaire, Mahjong, Sudoku & Chess`,
     desc: ar ? 'العب سوليتير، سوليتير العنكبوت، فري سيل، ماهجونغ، سودوكو، الشطرنج ضد الكمبيوتر وكلمة اليوم مجانًا في المتصفح. بدون تحميل وبدون تسجيل.' : 'Play Solitaire, Spider Solitaire, FreeCell, Mahjong, Sudoku, Chess vs computer, Block Puzzle and a Daily Word game free in your browser. No download, no sign-up, works on phone and PC.',
     url: SITE + pre + '/', image: SITE + '/assets/img/og/home.png',
     extra: `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n<script>window.TV_GAMES=${JSON.stringify(games.map(g => ({ s: g.slug, t: T(g), c: g.acc })))}</script>\n`
@@ -312,6 +319,7 @@ function articleIndex(ar) {
   return head({ lang: ar ? 'ar' : 'en', alt: '/articles/', title: `${h1} | ${NAME}`, desc: intro, url, image: SITE + '/assets/img/og/home.png', extra: `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n` }) + header('articles', ar, '/articles/') + `<main id="top"><div class="wrap">
 <section class="cat-hero"><span class="cat-ic">${ic('article')}</span><h1>${h1}</h1><p>${intro}</p></section>
 <div class="cats">${ARTICLES.map(a => articleCard(a, ar)).join('')}</div>
+<section class="seo">${ar ? `<h2>كيف نختبر ألعابنا ونكتب المقالات؟</h2><p>كل مقال هنا مبني على تجربة عملية بالأرقام لا على التخمين. نكتب برامج محاكاة تطبق نفس قواعد ألعاب ${NAME} بالضبط — مثل توزيع أوراق سوليتير أو حساب كلمات «كلمة اليوم» أو استراتيجيات بوكر جريد — ثم نختبر آلاف الجولات لنعرض لك النسب الحقيقية والأخطاء الشائعة التي تكلفك الفوز.</p><p>إذا كان لديك سؤال عن احتمالات أو استراتيجية أي لعبة على الموقع، أرسله لنا من <a href="/contact.html">صفحة التواصل</a> وسنضعه في قائمة الاختبارات القادمة.</p>` : `<h2>How we test games and write these articles</h2><p>Every article on ${NAME} is backed by real simulations rather than guesswork. We write small test programs that follow the exact rules of our browser games — from dealing thousands of Klondike Solitaire hands to scoring opening guesses in Daily Word and evaluating Poker Grid swaps — and turn the numbers into practical advice you can use on your next game.</p><p>Have a question about odds, rules or strategy for any game we make? Send it through our <a href="/contact.html">contact page</a> and we may test it next.</p>`}</section>
 <section class="sec"><div class="sec-h"><h2>${L(ar).all}</h2></div><div class="grid">${order.slice(0, 6).map(g => card(g, ar)).join('')}</div></section>
 </div></main>
 ` + footer(ar);
@@ -360,7 +368,7 @@ Object.keys(MOVED).forEach(from => {
 function page(file, title, desc, body) {
   w(file, head({ title: `${title} | ${NAME}`, desc, url: `${SITE}/${file}`, image: SITE + '/assets/img/og/home.png' }) + header('', false) + `<main id="top"><div class="wrap"><article class="page">${body}</article></div></main>\n` + footer(false));
 }
-page('about.html', 'About', `About ${NAME}: free, carefully made classic games for any device.`, `
+page('about.html', 'About', `About ${NAME}: an independent studio building free, fast classic card, puzzle and board games for mobile and desktop.`, `
 <h1>About ${NAME}</h1>
 <p>${NAME} makes the games people actually play every day (Solitaire, Mahjong, Sudoku, Chess and more) and builds them properly: fast to load, comfortable on a phone, and free.</p>
 <p>${NAME} is an independent studio based in Egypt. Every game is designed and programmed in-house, from the card shuffling to the daily puzzle generators. We care about clean design, smooth controls, fair deals and small touches like unlimited undo, hints, statistics and automatic saving.</p>
@@ -374,11 +382,12 @@ page('about.html', 'About', `About ${NAME}: free, carefully made classic games f
 <p>Teachers, bloggers and community sites are welcome to embed our games. Use <code>${SITE}/games/&lt;game&gt;/embed.html</code> in an iframe.</p>`);
 page('contact.html', 'Contact', `Contact the ${NAME} team with feedback, bug reports, partnership or advertising questions.`, `
 <h1>Contact us</h1>
-<p>We read every message: bugs, game ideas, partnerships, advertising or privacy questions.</p>
+<p>We read every message sent to ${NAME}: bug reports, new game ideas, rule questions, accessibility feedback, partnerships, advertising or privacy requests.</p>
 <p><a class="btn primary" href="mailto:${EMAIL}">${EMAIL}</a></p>
-<h2>What helps us reply faster</h2>
-<ul><li>The game name and what went wrong</li><li>Your device and browser (Android Chrome, iPhone Safari, desktop Edge…)</li><li>A screenshot if you can</li></ul>
-<p>We usually reply within 2 business days.</p>`);
+<h2>What helps us fix a bug faster</h2>
+<ul><li>The game name and exact page address (for example Solitaire or Daily Sudoku).</li><li>What happened versus what you expected to see.</li><li>Your device and browser (such as Android Chrome, iPhone Safari, or Windows Edge).</li><li>A screenshot or game number (like a FreeCell deal #) if available.</li></ul>
+<h2>Privacy &amp; response time</h2>
+<p>Because ${NAME} does not use accounts and saves your game progress locally in your browser, we never ask for passwords or personal account data. We usually reply within two business days. You can also review our <a href="/privacy.html">Privacy Policy</a>, <a href="/terms.html">Terms of Use</a> and <a href="/about.html">About page</a>.</p>`);
 page('privacy.html', 'Privacy Policy', `Privacy Policy for ${NAME}: what data is collected, cookies, advertising and your choices.`, `
 <h1>Privacy Policy</h1>
 <p><em>Last updated: ${updated}</em></p>
@@ -402,7 +411,7 @@ ${CFG.ga4 ? `<p>We use Google Analytics to understand how many people visit and 
 <p>We may update this policy from time to time. Changes will be posted on this page with a new "last updated" date.</p>
 <h2>Contact</h2>
 <p>Questions about this policy? Email <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`);
-page('terms.html', 'Terms of Use', `Terms of Use for ${NAME}: the rules for using our free games.`, `
+page('terms.html', 'Terms of Use', `Terms of Use for ${NAME}: fair use, free-to-play rules, game embedding guidelines, advertising and disclaimers.`, `
 <h1>Terms of Use</h1>
 <p><em>Last updated: ${updated}</em></p>
 <p>These terms apply when you use ${SITE.replace('https://', '')} and the games on it. By using the site you agree to them.</p>
